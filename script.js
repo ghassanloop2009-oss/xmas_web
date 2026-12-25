@@ -1,6 +1,5 @@
 /* =========================================
    Christmas Love Story - Oliver & Xin
-   Magical interactions for our special day
    ========================================= */
 
 // =========================================
@@ -43,17 +42,14 @@ class SnowEffect {
         this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
 
         this.snowflakes.forEach(flake => {
-            // Draw snowflake
             this.ctx.beginPath();
             this.ctx.arc(flake.x, flake.y, flake.radius, 0, Math.PI * 2);
             this.ctx.fillStyle = `rgba(255, 255, 255, ${flake.opacity})`;
             this.ctx.fill();
 
-            // Update position
             flake.y += flake.speed;
             flake.x += flake.wind + Math.sin(flake.y * 0.01) * 0.5;
 
-            // Reset if off screen
             if (flake.y > this.canvas.height) {
                 flake.y = -10;
                 flake.x = Math.random() * this.canvas.width;
@@ -82,15 +78,11 @@ class MusicController {
         this.isPlaying = false;
         this.hasInteracted = false;
 
-        // Set audio to play
         this.audio.volume = 0.5;
 
         this.btn.addEventListener('click', () => this.toggle());
-
-        // Try to auto-play immediately on page load
         this.tryAutoPlay();
 
-        // Keep trying to autoplay
         this.retryInterval = setInterval(() => {
             if (!this.isPlaying) {
                 this.tryAutoPlay();
@@ -99,7 +91,6 @@ class MusicController {
             }
         }, 1000);
 
-        // Fallback: Auto-play on ANY user interaction
         const startMusic = () => this.autoStart();
         document.addEventListener('click', startMusic);
         document.addEventListener('keydown', startMusic);
@@ -109,7 +100,6 @@ class MusicController {
     }
 
     tryAutoPlay() {
-        // Attempt immediate auto-play
         this.audio.volume = 0.5;
         const playPromise = this.audio.play();
 
@@ -119,28 +109,18 @@ class MusicController {
                 this.hasInteracted = true;
                 this.btn.classList.add('playing');
                 if (this.icon) this.icon.textContent = '♫';
-                if (this.retryInterval) {
-                    clearInterval(this.retryInterval);
-                }
-            }).catch(() => {
-                // Auto-play was prevented, will play on user interaction
-                console.log('Auto-play blocked, waiting for user interaction...');
-            });
+                if (this.retryInterval) clearInterval(this.retryInterval);
+            }).catch(() => {});
         }
     }
 
     autoStart() {
-        if (!this.isPlaying) {
-            this.play();
-        }
+        if (!this.isPlaying) this.play();
     }
 
     toggle() {
-        if (this.isPlaying) {
-            this.pause();
-        } else {
-            this.play();
-        }
+        if (this.isPlaying) this.pause();
+        else this.play();
     }
 
     play() {
@@ -149,9 +129,7 @@ class MusicController {
             this.isPlaying = true;
             this.btn.classList.add('playing');
             if (this.icon) this.icon.textContent = '♫';
-        }).catch(err => {
-            console.log('Audio play failed:', err);
-        });
+        }).catch(() => {});
     }
 
     pause() {
@@ -163,30 +141,49 @@ class MusicController {
 }
 
 // =========================================
-// Section Navigation
+// Section Navigation (Bulletproof - Never Stuck)
 // =========================================
+let isTransitioning = false;
+
+function showSection(nextSection) {
+    if (!nextSection) return;
+
+    document.querySelectorAll('.section').forEach(s => {
+        if (s !== nextSection) {
+            s.classList.remove('active');
+            s.style.display = 'none';
+            s.style.animation = '';
+            s.style.opacity = '';
+        }
+    });
+
+    nextSection.style.display = 'flex';
+    nextSection.style.opacity = '1';
+    nextSection.classList.add('active');
+    nextSection.style.animation = 'fadeIn 0.6s ease forwards';
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
 function goToSection(sectionId) {
-    const currentSection = document.querySelector('.section.active');
     const nextSection = document.getElementById(sectionId);
+    if (!nextSection) return;
 
-    if (currentSection && nextSection && currentSection !== nextSection) {
-        // Fade out current section
-        currentSection.style.animation = 'fadeOut 0.5s ease forwards';
+    const currentSection = document.querySelector('.section.active');
 
-        setTimeout(() => {
-            currentSection.classList.remove('active');
-            currentSection.style.animation = '';
-            currentSection.style.display = 'none';
-
-            // Fade in next section
-            nextSection.style.display = 'flex';
-            nextSection.classList.add('active');
-            nextSection.style.animation = 'fadeIn 0.8s ease forwards';
-
-            // Scroll to top
-            window.scrollTo({ top: 0, behavior: 'smooth' });
-        }, 500);
+    if (!currentSection || currentSection === nextSection) {
+        showSection(nextSection);
+        return;
     }
+
+    if (isTransitioning) return;
+    isTransitioning = true;
+
+    currentSection.style.animation = 'fadeOut 0.35s ease forwards';
+
+    setTimeout(() => {
+        showSection(nextSection);
+        isTransitioning = false;
+    }, 350);
 }
 
 // Add fadeOut animation
@@ -259,7 +256,6 @@ const mockPhotos = {
 
 function initPhotoGallery() {
     const photoFrames = document.querySelectorAll('.photo-frame, .polaroid, .gift-card');
-
     photoFrames.forEach(frame => {
         frame.addEventListener('click', () => revealPhoto(frame));
     });
@@ -276,21 +272,17 @@ function revealPhoto(frame) {
         if (img) {
             img.src = photoData.src;
 
-            // Update caption if exists
             const caption = frame.querySelector('.photo-caption, .polaroid-caption');
             if (caption && photoData.caption) {
                 caption.textContent = photoData.caption;
             }
 
-            // Add loading state
             img.onload = () => {
                 frame.classList.add('revealed');
-                // Add sparkle effect
                 createSparkles(frame);
             };
 
             img.onerror = () => {
-                // Fallback when images can't load
                 frame.classList.add('revealed');
                 const placeholder = frame.querySelector('.photo-placeholder');
                 if (placeholder) {
@@ -306,6 +298,7 @@ function revealPhoto(frame) {
 }
 
 function createSparkles(element) {
+    if (!element) return;
     const rect = element.getBoundingClientRect();
     const sparkleCount = 10;
 
@@ -332,18 +325,9 @@ function createSparkles(element) {
 const sparkleStyle = document.createElement('style');
 sparkleStyle.textContent = `
     @keyframes sparkleAnim {
-        0% {
-            opacity: 1;
-            transform: scale(0) translateY(0);
-        }
-        50% {
-            opacity: 1;
-            transform: scale(1.2) translateY(-20px);
-        }
-        100% {
-            opacity: 0;
-            transform: scale(0.5) translateY(-50px);
-        }
+        0% { opacity: 1; transform: scale(0) translateY(0); }
+        50% { opacity: 1; transform: scale(1.2) translateY(-20px); }
+        100% { opacity: 0; transform: scale(0.5) translateY(-50px); }
     }
 `;
 document.head.appendChild(sparkleStyle);
@@ -355,44 +339,23 @@ let timelapseInitialized = false;
 
 function initTimelapse() {
     const container = document.getElementById('timelapse-container');
-    const placeholder = document.getElementById('video-placeholder');
-    const video = document.getElementById('timelapse-video');
-
     if (container) container.style.display = 'none';
-    if (!container || !video) return;
-
-    container.addEventListener('click', () => {
-        if (!timelapseInitialized) {
-            if (placeholder) placeholder.style.display = 'none';
-            video.classList.remove('hidden');
-            video.play();
-            timelapseInitialized = true;
-            createSparkles(container);
-        } else {
-            if (video.paused) {
-                video.play();
-            } else {
-                video.pause();
-            }
-        }
-    });
 }
 
 // =========================================
-// Quiz System - Multiple Quizzes (Oliver & Xin)
+// Quiz System - Oliver & Xin
 // =========================================
 let selectedAnswers1 = new Set();
 const correctAnswers1 = new Set(['MMV']);
 
-// Quiz 1 Options
 const quiz1Options = [
-    { answer: 'MM2', icon: '🎮' },
-    { answer: 'MMV', icon: '💫' },
-    { answer: 'TikTok', icon: '📱' }
+    { answer: 'MM2', icon: '🎮', label: 'MM2' },
+    { answer: 'MMV', icon: '💫', label: 'MMV' },
+    { answer: 'TikTok', icon: '📱', label: 'TikTok' }
 ];
 
 function shuffleWithConstraint(array) {
-    let shuffled = [...array];
+    const shuffled = [...array];
     for (let i = shuffled.length - 1; i > 0; i--) {
         const j = Math.floor(Math.random() * (i + 1));
         [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
@@ -400,7 +363,6 @@ function shuffleWithConstraint(array) {
     return shuffled;
 }
 
-// Initialize Quiz 1 with randomized options
 function initQuiz1() {
     const container = document.getElementById('quiz-1-options');
     if (!container) return;
@@ -413,7 +375,7 @@ function initQuiz1() {
         button.className = 'quiz-option';
         button.dataset.answer = option.answer;
         button.onclick = function () { selectQuiz1Option(this); };
-        button.innerHTML = `<span class="option-icon">${option.icon}</span><span class="option-label">${option.answer}</span>`;
+        button.innerHTML = `<span class="option-icon">${option.icon}</span><span class="option-label">${option.label}</span>`;
         container.appendChild(button);
     });
 }
@@ -433,7 +395,6 @@ function selectQuiz1Option(button) {
         button.classList.add('selected');
     }
 
-    // Clear previous feedback
     const feedback = document.getElementById('quiz-1-feedback');
     if (feedback) {
         feedback.textContent = '';
@@ -444,15 +405,13 @@ function selectQuiz1Option(button) {
 function submitQuiz1() {
     const feedback = document.getElementById('quiz-1-feedback');
 
-    // Check if an answer is selected
     if (selectedAnswers1.size !== 1) {
-        feedback.textContent = 'Please select an answer! 🤭';
+        feedback.textContent = 'Please select one answer! 🤭';
         feedback.className = 'quiz-feedback error';
         shakeElement(document.querySelector('#quiz-1 .quiz-card'));
         return;
     }
 
-    // Check if answer is correct
     const isCorrect =
         selectedAnswers1.size === correctAnswers1.size &&
         [...selectedAnswers1].every(answer => correctAnswers1.has(answer));
@@ -473,7 +432,6 @@ function submitQuiz1() {
                 rewardSection.classList.add('reveal');
             }
 
-            // Show quiz 2
             setTimeout(() => {
                 if (quiz2) {
                     quiz2.classList.remove('hidden');
@@ -481,14 +439,12 @@ function submitQuiz1() {
                 }
             }, 500);
 
-            // Scroll to reward reveal
             setTimeout(() => {
                 if (rewardReveal) {
                     rewardReveal.scrollIntoView({ behavior: 'smooth', block: 'center' });
                 }
             }, 300);
 
-            // Create celebration sparkles
             for (let i = 0; i < 3; i++) {
                 setTimeout(() => rewardReveal && createSparkles(rewardReveal), i * 200);
             }
@@ -536,7 +492,6 @@ function submitQuiz2() {
                 rewardSection.classList.add('reveal');
             }
 
-            // Show quiz 3
             setTimeout(() => {
                 if (quiz3) {
                     quiz3.classList.remove('hidden');
@@ -544,7 +499,6 @@ function submitQuiz2() {
                 }
             }, 500);
 
-            // Scroll to reward reveal
             setTimeout(() => {
                 if (rewardReveal) {
                     rewardReveal.scrollIntoView({ behavior: 'smooth', block: 'center' });
@@ -556,7 +510,7 @@ function submitQuiz2() {
             }
         }, 1000);
     } else {
-        feedback.textContent = 'Hmm, that\'s not it... Think harder! 😉';
+        feedback.textContent = "Hmm, that's not it... Think harder! 😉";
         feedback.className = 'quiz-feedback error';
         shakeElement(document.querySelector('#quiz-2 .quiz-card'));
     }
@@ -578,7 +532,7 @@ function submitQuiz3() {
     const isCorrect = selectedDate === '♾️%';
 
     if (isCorrect) {
-        feedback.textContent = 'Good job my love! ♾️❤️ Infinite love is the only answer for us.';
+        feedback.textContent = 'Good job gorgeous! ♾️❤️ Infinite love is the only answer for us.';
         feedback.className = 'quiz-feedback success';
 
         setTimeout(() => {
@@ -593,7 +547,6 @@ function submitQuiz3() {
                 rewardSection.classList.add('reveal');
             }
 
-            // Show gifts section
             setTimeout(() => {
                 if (giftsSection) {
                     giftsSection.classList.remove('hidden');
@@ -639,18 +592,17 @@ shakeStyle.textContent = `
 document.head.appendChild(shakeStyle);
 
 // =========================================
-// Cursor Trail Effect (Subtle snowflakes)
+// Cursor Trail Effect
 // =========================================
 class CursorTrail {
     constructor() {
         this.trails = [];
         this.maxTrails = 5;
-
         document.addEventListener('mousemove', (e) => this.createTrail(e));
     }
 
     createTrail(e) {
-        if (Math.random() > 0.9) { // Only occasionally create trails
+        if (Math.random() > 0.9) {
             const trail = document.createElement('div');
             trail.className = 'cursor-trail';
             trail.style.cssText = `
@@ -675,14 +627,8 @@ class CursorTrail {
 const trailStyle = document.createElement('style');
 trailStyle.textContent = `
     @keyframes trailFade {
-        0% {
-            opacity: 0.7;
-            transform: scale(1) translateY(0);
-        }
-        100% {
-            opacity: 0;
-            transform: scale(0.3) translateY(30px);
-        }
+        0% { opacity: 0.7; transform: scale(1) translateY(0); }
+        100% { opacity: 0; transform: scale(0.3) translateY(30px); }
     }
 `;
 document.head.appendChild(trailStyle);
@@ -711,10 +657,56 @@ function initKeyboardNav() {
 }
 
 // =========================================
-// Auto-Customize DOM for Oliver & Xin
+// Customize DOM for Oliver & Xin
 // =========================================
 function customizeSiteForOliverAndXin() {
-    // 1. Replace old names & year across all text nodes
+    // Inject extra styling for quiz text buttons & selects
+    const customStyle = document.createElement('style');
+    customStyle.textContent = `
+        #quiz-1-options {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 14px;
+        }
+        #quiz-1 .quiz-option {
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            padding: 16px 14px;
+            min-width: 90px;
+            width: auto;
+            height: auto;
+        }
+        #quiz-1 .quiz-option .option-icon {
+            font-size: 1.8rem;
+        }
+        #quiz-1 .quiz-option .option-label {
+            font-size: 0.95rem;
+            font-weight: 600;
+            color: #fff;
+            letter-spacing: 0.5px;
+        }
+        select.date-picker {
+            width: 100%;
+            padding: 14px 16px;
+            background: rgba(40, 20, 25, 0.9);
+            color: #fff;
+            border: 1.5px solid #d4af37;
+            border-radius: 12px;
+            font-size: 1rem;
+            text-align: center;
+            cursor: pointer;
+        }
+        select.date-picker option {
+            background: #2a1218;
+            color: #fff;
+        }
+    `;
+    document.head.appendChild(customStyle);
+
+    // Replace old names & year across text nodes
     const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, null, false);
     let node;
     while ((node = walker.nextNode())) {
@@ -724,11 +716,12 @@ function customizeSiteForOliverAndXin() {
             .replace(/Cát Tiên/g, 'Xin')
             .replace(/CÔNG NGUYÊN|Công Nguyên/g, 'Oliver')
             .replace(/Nguyễn/g, 'Oliver')
-            .replace(/2025/g, '2026');
+            .replace(/2025/g, '2026')
+            .replace(/November 9, 2001/g, 'May 22, 2010');
         node.nodeValue = text;
     }
 
-    // 2. Replace Finale Love Story with Oliver's story & poetic lines
+    // Finale Love Story
     const finaleLetter = document.querySelector('#finale .love-letter');
     if (finaleLetter) {
         finaleLetter.innerHTML = `
@@ -739,7 +732,7 @@ function customizeSiteForOliverAndXin() {
         `;
     }
 
-    // 3. Replace Christmas Letter text
+    // Christmas Letter
     const letterBody = document.querySelector('#christmas-letter .letter-body');
     if (letterBody) {
         letterBody.innerHTML = `
@@ -755,24 +748,29 @@ function customizeSiteForOliverAndXin() {
         `;
     }
 
-    // 4. Update Quiz 1, 2, 3 wording & dropdowns
-    const q1 = document.getElementById('quiz-1');
-    if (q1) {
-        const intro = q1.querySelector('.quiz-intro, p');
-        const question = q1.querySelector('.quiz-question p, h4');
-        const cards = q1.querySelectorAll('p');
-        cards.forEach(p => {
-            if (p.textContent.includes('signature icons') || p.textContent.includes('looked after')) {
-                p.innerHTML = 'Where did we meet? 🎮✨ <small>(Select the right answer)</small>';
-            } else if (p.textContent.includes('Wanna know')) {
-                p.textContent = 'Let\'s test how well you remember our beginning, gorgeous 🤭💫';
-            }
-        });
+    // Quiz 1 card
+    const quiz1Card = document.querySelector('#quiz-1 .quiz-card');
+    if (quiz1Card) {
+        quiz1Card.innerHTML = `
+            <div class="quiz-header">
+                <span class="quiz-icon">🤭</span>
+                <h3>Quiz #1</h3>
+            </div>
+            <p class="quiz-intro">Let's test how well you remember our beginning, gorgeous ✨</p>
+            <div class="quiz-question">
+                <p>Where did we meet?</p>
+                <p class="quiz-subtext"><small>(Select ONE correct answer)</small></p>
+            </div>
+            <div class="quiz-options" id="quiz-1-options"></div>
+            <button class="submit-quiz-btn" onclick="submitQuiz1()">Submit Answer</button>
+            <div class="quiz-feedback" id="quiz-1-feedback"></div>
+        `;
     }
 
-    const q2 = document.getElementById('quiz-2');
-    if (q2) {
-        q2.innerHTML = `
+    // Quiz 2 card
+    const quiz2Card = document.querySelector('#quiz-2 .quiz-card');
+    if (quiz2Card) {
+        quiz2Card.innerHTML = `
             <div class="quiz-header">
                 <span class="quiz-icon">🎂</span>
                 <h3>Quiz #2</h3>
@@ -794,11 +792,12 @@ function customizeSiteForOliverAndXin() {
         `;
     }
 
-    const q3 = document.getElementById('quiz-3');
-    if (q3) {
-        q3.innerHTML = `
+    // Quiz 3 card
+    const quiz3Card = document.querySelector('#quiz-3 .quiz-card');
+    if (quiz3Card) {
+        quiz3Card.innerHTML = `
             <div class="quiz-header">
-                <span class="quiz-icon">💝</span>
+                <span class="quiz-icon">♾️</span>
                 <h3>Quiz #3</h3>
             </div>
             <p class="quiz-intro">One last question before our Christmas surprise... 🎄♾️</p>
@@ -818,22 +817,7 @@ function customizeSiteForOliverAndXin() {
         `;
     }
 
-    // 5. Hide missing videos & replace reaction video with Oliver's note
-    const reactionVideo = document.getElementById('reaction-video');
-    if (reactionVideo && reactionVideo.parentElement) {
-        reactionVideo.parentElement.innerHTML = `
-            <div style="padding: 24px; text-align: center; color: #fff; background: rgba(255,255,255,0.08); border-radius: 16px; line-height: 1.7;">
-                <p style="font-size: 1.15rem; margin-bottom: 10px;">💌 <strong>A secret note from Oliver:</strong></p>
-                <p>You are the light God placed in my dark night, the face I fell for, the eyes I got lost in, and my soulmate for infinity ♾️.</p>
-                <p style="margin-top: 10px;">Good job gorgeous 🤭✨ — Merry Christmas 2026, Xin! ❤️</p>
-            </div>
-        `;
-    }
-
-    const birthdayVideo = document.getElementById('birthday-video');
-    if (birthdayVideo) birthdayVideo.style.display = 'none';
-
-    // Update Secret Quiz wording
+    // Secret Birthday Quiz
     const secretQuiz = document.getElementById('secret-quiz');
     if (secretQuiz) {
         secretQuiz.innerHTML = `
@@ -856,44 +840,50 @@ function customizeSiteForOliverAndXin() {
             </div>
         `;
     }
+
+    // Replace missing reaction video with Oliver's secret message
+    const reactionVideo = document.getElementById('reaction-video');
+    if (reactionVideo && reactionVideo.parentElement) {
+        reactionVideo.parentElement.innerHTML = `
+            <div style="padding: 24px; text-align: center; color: #fff; background: rgba(255,255,255,0.08); border-radius: 16px; line-height: 1.7;">
+                <p style="font-size: 1.15rem; margin-bottom: 10px;">💌 <strong>A secret note from Oliver:</strong></p>
+                <p>You are the light God placed in my dark night, the face I fell for, the eyes I got lost in, and my soulmate for infinity ♾️.</p>
+                <p style="margin-top: 10px;">Good job gorgeous 🤭✨ — Merry Christmas 2026, Xin! ❤️</p>
+            </div>
+        `;
+    }
+
+    const birthdayVideo = document.getElementById('birthday-video');
+    if (birthdayVideo) birthdayVideo.style.display = 'none';
 }
 
 // =========================================
 // Initialize Everything
 // =========================================
 document.addEventListener('DOMContentLoaded', () => {
-    // Customize all text, quizzes, story & captions for Oliver & Xin
-    customizeSiteForOliverAndXin();
-
-    // Initialize snow effect
-    new SnowEffect();
-
-    // Initialize music controller
-    new MusicController();
-
-    // Initialize photo gallery
-    initPhotoGallery();
-
-    // Initialize timelapse video (hidden if missing)
-    initTimelapse();
-
-    // Initialize birthday video
-    initBirthdayVideo();
-
-    // Initialize Quiz 1 with randomized options
-    initQuiz1();
-
-    // Initialize cursor trail
-    new CursorTrail();
-
-    // Initialize keyboard navigation
-    initKeyboardNav();
-
-    // Show landing section
+    // Force clean landing section active FIRST so navigation never gets stuck
+    document.querySelectorAll('.section').forEach(s => {
+        s.classList.remove('active');
+        s.style.display = 'none';
+        s.style.animation = '';
+    });
     const landing = document.getElementById('landing');
-    if (landing) landing.classList.add('active');
+    if (landing) {
+        landing.style.display = 'flex';
+        landing.classList.add('active');
+    }
 
-    // Force music to start on page load
+    // Wrap each init in try/catch so one issue never blocks the rest
+    try { customizeSiteForOliverAndXin(); } catch (e) { console.error(e); }
+    try { new SnowEffect(); } catch (e) { console.error(e); }
+    try { new MusicController(); } catch (e) { console.error(e); }
+    try { initPhotoGallery(); } catch (e) { console.error(e); }
+    try { initTimelapse(); } catch (e) { console.error(e); }
+    try { initBirthdayVideo(); } catch (e) { console.error(e); }
+    try { initQuiz1(); } catch (e) { console.error(e); }
+    try { new CursorTrail(); } catch (e) { console.error(e); }
+    try { initKeyboardNav(); } catch (e) { console.error(e); }
+
     setTimeout(() => {
         const bgMusic = document.getElementById('bgMusic');
         if (bgMusic) {
@@ -902,8 +892,8 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     }, 100);
 
-    console.log('💕 Oliver & Xin Story 💕', 'font-size: 24px; color: #C41E3A; font-family: serif;');
-    console.log('🎄 Merry Christmas 2026! 🎄', 'font-size: 16px; color: #228B22;');
+    console.log('💕 Oliver & Xin Story 💕');
+    console.log('🎄 Merry Christmas 2026! 🎄');
 });
 
 // =========================================
@@ -955,13 +945,13 @@ function submitSecretQuiz() {
     const selectedDay = selected.getDate();
 
     // Xin's birthday: May 22
-    const correctMonth = 5; // May
+    const correctMonth = 5;
     const correctDay = 22;
 
     const isCorrect = selectedMonth === correctMonth && selectedDay === correctDay;
 
     if (isCorrect) {
-        feedback.textContent = 'Correct! You unlocked Oliver\'s secret message! 💌🤭';
+        feedback.textContent = "Correct! You unlocked Oliver's secret message! 💌🤭";
         feedback.className = 'quiz-feedback success';
 
         setTimeout(() => {
@@ -986,7 +976,7 @@ function submitSecretQuiz() {
             }
         }, 1000);
     } else {
-        feedback.textContent = 'That\'s not her birthday... Try again! 🤭';
+        feedback.textContent = "That's not her birthday... Try again! 🤭";
         feedback.className = 'quiz-feedback error';
         shakeElement(document.querySelector('.secret-quiz-card'));
     }
@@ -1008,9 +998,7 @@ function initReactionVideo() {
     });
 
     video.addEventListener('pause', () => {
-        if (musicWasPlaying) {
-            bgMusic.play();
-        }
+        if (musicWasPlaying) bgMusic.play();
     });
 
     video.addEventListener('ended', () => {
@@ -1058,7 +1046,6 @@ function resetAndRestart() {
         if (el) el.value = '';
     });
 
-    // Reset gift box
     giftOpened = false;
     const giftBox = document.getElementById('gift-box');
     if (giftBox) {
@@ -1078,7 +1065,6 @@ function resetAndRestart() {
         christmasLetter.classList.remove('letter-reveal');
     }
 
-    // Reset timelapse video
     timelapseInitialized = false;
     const timelapsePlaceholder = document.getElementById('video-placeholder');
     const timelapseVideo = document.getElementById('timelapse-video');
@@ -1089,14 +1075,12 @@ function resetAndRestart() {
         timelapseVideo.currentTime = 0;
     }
 
-    // Reset birthday video
     const birthdayVideo = document.getElementById('birthday-video');
     if (birthdayVideo) {
         birthdayVideo.pause();
         birthdayVideo.currentTime = 0;
     }
 
-    // Reset all photo frames
     document.querySelectorAll('.photo-frame, .polaroid').forEach(frame => {
         frame.classList.remove('revealed');
         const placeholder = frame.querySelector('.photo-placeholder');
@@ -1109,7 +1093,6 @@ function resetAndRestart() {
         }
     });
 
-    // Go to landing
     goToSection('landing');
 }
 
@@ -1119,7 +1102,6 @@ function resetAndRestart() {
 function initBirthdayVideo() {
     const video = document.getElementById('birthday-video');
     const bgMusic = document.getElementById('bgMusic');
-
     if (!video || !bgMusic) return;
 
     let musicWasPlaying = false;
@@ -1132,9 +1114,7 @@ function initBirthdayVideo() {
     });
 
     video.addEventListener('pause', () => {
-        if (musicWasPlaying) {
-            bgMusic.play();
-        }
+        if (musicWasPlaying) bgMusic.play();
     });
 
     video.addEventListener('ended', () => {
@@ -1162,7 +1142,6 @@ function openGiftBox() {
 
     if (giftBox) giftBox.classList.add('gift-opening');
 
-    // Start countdown
     setTimeout(() => {
         if (giftBox) giftBox.style.display = 'none';
         if (countdownOverlay) countdownOverlay.classList.remove('hidden');
@@ -1182,13 +1161,11 @@ function openGiftBox() {
                 clearInterval(countdownInterval);
                 if (countdownOverlay) countdownOverlay.classList.add('hidden');
 
-                // Show confetti
                 if (confettiContainer) {
                     confettiContainer.classList.remove('hidden');
                     createConfetti();
                 }
 
-                // Show letter after confetti
                 setTimeout(() => {
                     if (christmasLetter) {
                         christmasLetter.classList.remove('hidden');
@@ -1218,7 +1195,6 @@ function createConfetti() {
         container.appendChild(confetti);
     }
 
-    // Clean up confetti after animation
     setTimeout(() => {
         container.innerHTML = '';
     }, 5000);
