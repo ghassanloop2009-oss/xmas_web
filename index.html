@@ -3,634 +3,918 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Our 2025 Story ❄️ A Christmas Memory</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=Crimson+Text:ital,wght@0,400;0,600;1,400&family=Playfair+Display:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+    <title>Oliver & Xin ❤️ Christmas 2026</title>
     <link rel="stylesheet" href="styles.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,700;1,400&family=Poppins:wght@300;400;600&display=swap');
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: radial-gradient(circle at top, #3b0d16 0%, #1a060a 55%, #090204 100%);
+            color: #fff;
+            min-height: 100vh;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        #snowCanvas {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .music-btn {
+            position: fixed;
+            top: 18px;
+            right: 18px;
+            width: 52px;
+            height: 52px;
+            border-radius: 50%;
+            background: rgba(160, 20, 30, 0.9);
+            border: 2px solid #d4af37;
+            color: #ffd700;
+            font-size: 1.4rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            z-index: 1000;
+            box-shadow: 0 0 18px rgba(212, 175, 55, 0.55);
+        }
+
+        .music-btn.playing {
+            box-shadow: 0 0 25px rgba(255, 215, 0, 0.85);
+        }
+
+        .section {
+            display: none;
+            min-height: 100vh;
+            padding: 64px 18px 48px;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            z-index: 2;
+            width: 100%;
+        }
+
+        .section.active {
+            display: flex;
+        }
+
+        .section-content {
+            width: 100%;
+            max-width: 680px;
+            margin: 0 auto;
+            text-align: center;
+        }
+
+        .section-title {
+            font-family: 'Playfair Display', serif;
+            font-size: clamp(1.8rem, 5vw, 2.7rem);
+            color: #f7d774;
+            margin-bottom: 10px;
+            text-shadow: 0 2px 12px rgba(0,0,0,0.6);
+        }
+
+        .section-subtitle {
+            font-size: 1rem;
+            color: #f3c6cc;
+            margin-bottom: 24px;
+            font-style: italic;
+        }
+
+        .hero-title {
+            font-family: 'Playfair Display', serif;
+            font-size: clamp(2.2rem, 8vw, 4rem);
+            color: #ffd700;
+            margin-bottom: 12px;
+            text-shadow: 0 4px 20px rgba(212,175,55,0.45);
+        }
+
+        .hero-sub {
+            font-size: 1.15rem;
+            color: #ffd7dc;
+            margin-bottom: 32px;
+            letter-spacing: 1px;
+        }
+
+        .love-letter {
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid rgba(212, 175, 55, 0.45);
+            border-radius: 20px;
+            padding: 24px 20px;
+            margin: 18px 0 26px;
+            line-height: 1.85;
+            font-size: 1.02rem;
+            color: #fff6f7;
+            text-align: left;
+            box-shadow: 0 12px 32px rgba(0,0,0,0.35);
+        }
+
+        .love-letter p {
+            margin-bottom: 14px;
+        }
+
+        .love-letter p:last-child {
+            margin-bottom: 0;
+        }
+
+        .signature {
+            text-align: right;
+            font-style: italic;
+            color: #f7d774;
+            margin-top: 14px;
+        }
+
+        .heart-sig {
+            color: #ff4d6d;
+            font-size: 1.2rem;
+        }
+
+        .photo-gallery {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+            gap: 18px;
+            margin: 22px 0 28px;
+        }
+
+        .photo-frame {
+            background: #fff8f2;
+            color: #3a1c1c;
+            border-radius: 16px;
+            padding: 12px 12px 16px;
+            box-shadow: 0 10px 26px rgba(0,0,0,0.45);
+            border: 2px solid #d4af37;
+            cursor: pointer;
+            transition: transform 0.25s ease;
+            position: relative;
+            min-height: 220px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .photo-frame:hover {
+            transform: translateY(-4px) scale(1.02);
+        }
+
+        .photo-placeholder {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 24px 10px;
+        }
+
+        .placeholder-icon {
+            font-size: 2.4rem;
+        }
+
+        .placeholder-text {
+            font-size: 0.9rem;
+            color: #7a3b3b;
+            font-weight: 600;
+            text-align: center;
+        }
+
+        .photo-frame img {
+            width: 100%;
+            height: 185px;
+            object-fit: cover;
+            border-radius: 10px;
+            display: block;
+        }
+
+        .photo-caption {
+            margin-top: 10px;
+            font-size: 0.88rem;
+            font-weight: 600;
+            color: #5c1f27;
+            text-align: center;
+            line-height: 1.35;
+        }
+
+        .center-button {
+            margin-top: 20px;
+            display: flex;
+            justify-content: center;
+            gap: 14px;
+            flex-wrap: wrap;
+        }
+
+        .nav-btn {
+            padding: 14px 28px;
+            border-radius: 999px;
+            border: 2px solid #ffd700;
+            background: linear-gradient(135deg, #c41e3a, #8b0000);
+            color: #fff;
+            font-size: 1.02rem;
+            font-weight: 600;
+            cursor: pointer;
+            box-shadow: 0 8px 22px rgba(196, 30, 58, 0.45);
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .nav-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 28px rgba(255, 215, 0, 0.45);
+        }
+
+        .nav-btn.secondary {
+            background: rgba(255,255,255,0.1);
+            border-color: rgba(255,255,255,0.45);
+        }
+
+        .quiz-section, .reward-section {
+            margin: 26px auto;
+            max-width: 620px;
+            width: 100%;
+        }
+
+        .quiz-card, .secret-quiz-card {
+            background: rgba(45, 12, 18, 0.92);
+            border: 2px solid rgba(212, 175, 55, 0.65);
+            border-radius: 22px;
+            padding: 24px 18px;
+            box-shadow: 0 14px 34px rgba(0,0,0,0.55);
+            text-align: center;
+        }
+
+        .quiz-header {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            margin-bottom: 12px;
+        }
+
+        .quiz-header h3 {
+            font-family: 'Playfair Display', serif;
+            color: #ffd700;
+            font-size: 1.55rem;
+        }
+
+        .quiz-icon {
+            font-size: 1.8rem;
+        }
+
+        .quiz-intro {
+            font-style: italic;
+            color: #f7d774;
+            margin-bottom: 14px;
+            line-height: 1.5;
+        }
+
+        .quiz-question p {
+            font-size: 1.15rem;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: #fff;
+        }
+
+        .quiz-subtext {
+            font-size: 0.88rem;
+            color: #e5b7be;
+            margin-bottom: 14px;
+        }
+
+        #quiz-1-options {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 14px;
+            margin: 16px 0 20px;
+        }
+
+        .quiz-option {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            min-width: 92px;
+            padding: 16px 14px;
+            border-radius: 14px;
+            background: rgba(255,255,255,0.1);
+            border: 1.5px solid rgba(212,175,55,0.55);
+            color: #fff;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .quiz-option.selected {
+            background: rgba(212, 175, 55, 0.35);
+            border-color: #ffd700;
+            box-shadow: 0 0 16px rgba(255,215,0,0.55);
+        }
+
+        .quiz-option .option-icon {
+            font-size: 1.75rem;
+        }
+
+        .quiz-option .option-label {
+            font-size: 0.95rem;
+            font-weight: 600;
+        }
+
+        .date-picker-container {
+            margin: 16px 0 18px;
+        }
+
+        select.date-picker, input.date-picker {
+            width: 100%;
+            max-width: 340px;
+            padding: 13px 16px;
+            border-radius: 12px;
+            border: 1.5px solid #d4af37;
+            background: rgba(35, 14, 18, 0.95);
+            color: #fff;
+            font-size: 1rem;
+            text-align: center;
+            cursor: pointer;
+        }
+
+        select.date-picker option {
+            background: #2a1218;
+            color: #fff;
+        }
+
+        .submit-quiz-btn {
+            padding: 13px 26px;
+            border-radius: 999px;
+            border: 2px solid #ffd700;
+            background: linear-gradient(135deg, #c41e3a, #7a0014);
+            color: #fff;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 6px;
+        }
+
+        .quiz-feedback {
+            margin-top: 14px;
+            font-size: 0.96rem;
+            min-height: 1.3em;
+            font-weight: 600;
+        }
+
+        .quiz-feedback.success {
+            color: #7dff9b;
+        }
+
+        .quiz-feedback.error {
+            color: #ff7b8a;
+        }
+
+        .reward-reveal {
+            background: rgba(255, 215, 0, 0.12);
+            border: 1.5px solid rgba(255, 215, 0, 0.65);
+            border-radius: 18px;
+            padding: 18px;
+            text-align: center;
+        }
+
+        .reward-reveal h4 {
+            color: #ffd700;
+            font-family: 'Playfair Display', serif;
+            font-size: 1.25rem;
+            margin-bottom: 6px;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        /* Gift Box */
+        .gift-scene {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin: 26px 0;
+        }
+
+        .gift-box-container {
+            cursor: pointer;
+            text-align: center;
+        }
+
+        .gift-box {
+            width: 150px;
+            height: 130px;
+            position: relative;
+            margin: 0 auto 14px;
+            animation: floatGift 2.2s ease-in-out infinite;
+        }
+
+        @keyframes floatGift {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-8px); }
+        }
+
+        .gift-lid {
+            width: 160px;
+            height: 34px;
+            background: linear-gradient(135deg, #c41e3a, #8b0000);
+            border: 2px solid #ffd700;
+            border-radius: 8px;
+            position: relative;
+            left: -5px;
+            z-index: 2;
+        }
+
+        .gift-bow {
+            position: absolute;
+            top: -22px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 1.8rem;
+        }
+
+        .gift-body {
+            width: 150px;
+            height: 96px;
+            background: linear-gradient(135deg, #a8122b, #6c000f);
+            border: 2px solid #ffd700;
+            border-radius: 0 0 10px 10px;
+            margin: 0 auto;
+            position: relative;
+        }
+
+        .gift-ribbon-v {
+            position: absolute;
+            left: 50%;
+            top: 0;
+            transform: translateX(-50%);
+            width: 20px;
+            height: 100%;
+            background: #ffd700;
+        }
+
+        .gift-ribbon-h {
+            position: absolute;
+            top: 50%;
+            left: 0;
+            transform: translateY(-50%);
+            width: 100%;
+            height: 20px;
+            background: #ffd700;
+        }
+
+        .gift-hint {
+            color: #ffd700;
+            font-weight: 600;
+            margin-top: 6px;
+        }
+
+        .countdown-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.65);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 3000;
+        }
+
+        .countdown-number {
+            font-family: 'Playfair Display', serif;
+            font-size: 6rem;
+            color: #ffd700;
+            text-shadow: 0 0 30px rgba(255,215,0,0.8);
+        }
+
+        .confetti-container {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            overflow: hidden;
+            z-index: 2500;
+        }
+
+        .confetti-piece {
+            position: absolute;
+            top: -10%;
+            animation: fallConfetti 3.5s linear forwards;
+        }
+
+        @keyframes fallConfetti {
+            to { transform: translateY(110vh) rotate(360deg); }
+        }
+
+        .christmas-letter-container {
+            margin: 24px auto;
+            max-width: 600px;
+        }
+
+        .letter-envelope {
+            background: linear-gradient(180deg, #fff7e6, #ffe9c7);
+            color: #3b1c1c;
+            border: 2px solid #d4af37;
+            border-radius: 20px;
+            padding: 26px 20px;
+            box-shadow: 0 14px 36px rgba(0,0,0,0.5);
+        }
+
+        .letter-header {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            font-size: 1.3rem;
+            margin-bottom: 12px;
+        }
+
+        .letter-body p {
+            margin-bottom: 14px;
+            line-height: 1.75;
+            font-size: 1rem;
+        }
+
+        .letter-greeting {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: #8b0000;
+        }
+
+        .letter-closing {
+            margin-top: 18px;
+            font-style: italic;
+        }
+
+        .letter-name {
+            display: inline-block;
+            margin-top: 6px;
+            font-family: 'Playfair Display', serif;
+            font-size: 1.45rem;
+            color: #8b0000;
+            font-weight: 700;
+        }
+
+        .letter-footer {
+            text-align: center;
+            margin-top: 16px;
+        }
+
+        #secret-gift-btn {
+            font-size: 1.5rem;
+            cursor: pointer;
+            background: rgba(212,175,55,0.18);
+            border: 1.5px solid #d4af37;
+            color: #fff;
+            padding: 10px 16px;
+            border-radius: 12px;
+        }
+
+        .shake {
+            animation: shake 0.5s ease;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-10px); }
+            75% { transform: translateX(10px); }
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(16px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes fadeOut {
+            from { opacity: 1; transform: translateY(0); }
+            to { opacity: 0; transform: translateY(-16px); }
+        }
+    </style>
 </head>
 <body>
-    <!-- Audio Player -->
-    <audio id="bgMusic" loop>
-        <source src="all-i-want-for-christmas-is-you-official-video.mp3" type="audio/mpeg">
-    </audio>
 
-    <!-- Snow Canvas -->
     <canvas id="snowCanvas"></canvas>
 
-    <!-- Music Control -->
-    <button id="musicToggle" class="music-btn" title="Toggle Music">
-        <span class="music-icon">🎵</span>
+    <!-- Music Button -->
+    <button class="music-btn" id="musicToggle" aria-label="Toggle Music">
+        <span class="music-icon">♫</span>
     </button>
 
-    <!-- Landing Page -->
-    <section id="landing" class="active">
-        <!-- Side Decorations - Landing -->
-        <div class="side-decor left">
-            <span class="decor-item" style="top: 10%">🎄</span>
-            <span class="decor-item" style="top: 30%">⭐</span>
-            <span class="decor-item" style="top: 50%">🎁</span>
-            <span class="decor-item" style="top: 70%">🔔</span>
-            <span class="decor-item" style="top: 90%">❄️</span>
-        </div>
-        <div class="side-decor right">
-            <span class="decor-item" style="top: 15%">✨</span>
-            <span class="decor-item" style="top: 35%">🎅</span>
-            <span class="decor-item" style="top: 55%">🦌</span>
-            <span class="decor-item" style="top: 75%">🎄</span>
-            <span class="decor-item" style="top: 95%">⭐</span>
-        </div>
-        <div class="ornament ornament-1">🎄</div>
-        <div class="ornament ornament-2">⭐</div>
-        <div class="ornament ornament-3">🎁</div>
-        <div class="landing-content">
-            <div class="title-wrapper">
-                <h1 class="main-title">Our First Date</h1>
-                <p class="subtitle">A Christmas Story of 2025</p>
-                <div class="decorative-line">❄️ ❄️ ❄️</div>
-            </div>
-            <p class="intro-text">
-                Every story has a beginning, and ours is my favorite.<br>
-                Let me take you through the moments that made us... <em>us</em>.
+    <!-- Your Uploaded Song (Cache-busted) -->
+    <audio id="bgMusic" loop preload="auto">
+        <source src="all-i-want-for-christmas-is-you-official-video.mp3?v=2026" type="audio/mpeg">
+    </audio>
+
+    <!-- LANDING -->
+    <section class="section active" id="landing">
+        <div class="section-content">
+            <h1 class="hero-title">Oliver &amp; Xin ❤️</h1>
+            <p class="hero-sub">A Magical Christmas Story • 2026</p>
+            <p style="color:#f3c6cc; margin-bottom:28px; line-height:1.7;">
+                From a random MMV game to 8-hour dates, falling asleep on call, and ♾️ love...
             </p>
-            <button class="nav-btn glow-btn" onclick="goToSection('preparation')">
-                Begin Our Journey
-                <span class="arrow">→</span>
-            </button>
-        </div>
-        <div class="scroll-hint">
-            <span>Click to start</span>
-            <div class="bounce-arrow">↓</div>
+            <div class="center-button">
+                <button class="nav-btn" onclick="goToSection('preparation')">Begin Our Journey ✨</button>
+            </div>
         </div>
     </section>
 
-    <!-- Preparation Section -->
-    <section id="preparation">
-        <!-- Side Decorations - Preparation -->
-        <div class="side-decor left">
-            <span class="decor-item" style="top: 8%">🕯️</span>
-            <span class="decor-item" style="top: 28%">🎀</span>
-            <span class="decor-item" style="top: 48%">🧦</span>
-            <span class="decor-item" style="top: 68%">🎄</span>
-            <span class="decor-item" style="top: 88%">✨</span>
-        </div>
-        <div class="side-decor right">
-            <span class="decor-item" style="top: 12%">🎁</span>
-            <span class="decor-item" style="top: 32%">❄️</span>
-            <span class="decor-item" style="top: 52%">🔔</span>
-            <span class="decor-item" style="top: 72%">🌟</span>
-            <span class="decor-item" style="top: 92%">🎀</span>
-        </div>
-        <div class="section-header">
-            <span class="chapter-num">Chapter I</span>
-            <h2>The Preparation</h2>
-            <p class="chapter-subtitle">Getting ready for the most special day</p>
-        </div>
-        
-        <div class="content-wrapper">
-            <div class="story-text">
-                <p>
-                    I spent an entire week preparing something special for you — 
-                    a Christmas handmade gift card, crafted with all my heart. 
-                    It was my very first time making one, and I wanted it to be perfect. 
-                    Every fold, every decoration, every word I wrote... I put so much care into it.
-                </p>
+    <!-- SECTION 1: HOW WE MET ON MMV -->
+    <section class="section" id="preparation">
+        <div class="section-content">
+            <h2 class="section-title">How We Met on MMV ✨</h2>
+            <p class="section-subtitle">The moment my heart ran straight to you...</p>
+
+            <div class="love-letter">
+                <p>We met on MMV, and the instant I saw you, I fell for you. It was like God gave me a path of light in the middle of a dark, silent night — like my heart wanted to run straight to you.</p>
+                <p>I spent the whole week trying to get your attention, and the best part? You actually liked it 🤭. So I finally confessed to you — and you immediately said yes 😉❤️.</p>
+                <p class="signature">The face I fell for 🤭<br><span class="heart-sig">♥</span> Oliver</p>
             </div>
 
-            <div class="gallery-container">
+            <div class="photo-gallery">
                 <div class="photo-frame" id="prep-photo-1">
                     <div class="photo-placeholder">
-                        <span class="placeholder-icon">📸</span>
-                        <span class="placeholder-text">Click to reveal</span>
+                        <span class="placeholder-icon">✨</span>
+                        <span class="placeholder-text">Tap to reveal our beginning</span>
                     </div>
-                    <img src="" alt="Preparation moment 1" class="hidden">
-                    <div class="photo-caption">Starting my first handmade card...</div>
+                    <img class="hidden" alt="The face I fell for">
+                    <div class="photo-caption">The face I fell for 🤭</div>
                 </div>
-                
+
                 <div class="photo-frame" id="prep-photo-2">
                     <div class="photo-placeholder">
-                        <span class="placeholder-icon">📸</span>
-                        <span class="placeholder-text">Click to reveal</span>
+                        <span class="placeholder-icon">😉</span>
+                        <span class="placeholder-text">Tap to reveal</span>
                     </div>
-                    <img src="" alt="Preparation moment 2" class="hidden">
-                    <div class="photo-caption">Putting in the details</div>
+                    <img class="hidden" alt="The eyes I got lost in">
+                    <div class="photo-caption">The eyes I got lost in 😉</div>
                 </div>
 
                 <div class="photo-frame" id="prep-photo-3">
                     <div class="photo-placeholder">
-                        <span class="placeholder-icon">📸</span>
-                        <span class="placeholder-text">Click to reveal</span>
+                        <span class="placeholder-icon">💫</span>
+                        <span class="placeholder-text">Tap to reveal</span>
                     </div>
-                    <img src="" alt="Preparation moment 3" class="hidden">
-                    <div class="photo-caption">The finished gift card!</div>
+                    <img class="hidden" alt="The week I tried to get your attention">
+                    <div class="photo-caption">The week I tried so hard to get your attention ✨</div>
                 </div>
             </div>
 
-            <div class="memory-note">
-                <span class="note-icon">💭</span>
-                <p>"It was my first time making a handmade gift card. I tried my absolute best because you deserve nothing less."</p>
+            <div class="center-button">
+                <button class="nav-btn" onclick="goToSection('thedate')">Continue Our Story 💫</button>
             </div>
-        </div>
-
-        <div class="nav-buttons">
-            <button class="nav-btn secondary" onclick="goToSection('landing')">← Back</button>
-            <button class="nav-btn primary" onclick="goToSection('thedate')">The Date →</button>
         </div>
     </section>
 
-    <!-- The Date Section -->
-    <section id="thedate">
-        <!-- Side Decorations - The Date -->
-        <div class="side-decor left">
-            <span class="decor-item" style="top: 5%">🎅</span>
-            <span class="decor-item" style="top: 20%">🌲</span>
-            <span class="decor-item" style="top: 35%">⛄</span>
-            <span class="decor-item" style="top: 50%">🎄</span>
-            <span class="decor-item" style="top: 65%">🦌</span>
-            <span class="decor-item" style="top: 80%">🎁</span>
-            <span class="decor-item" style="top: 95%">✨</span>
-        </div>
-        <div class="side-decor right">
-            <span class="decor-item" style="top: 10%">👼</span>
-            <span class="decor-item" style="top: 25%">🔔</span>
-            <span class="decor-item" style="top: 40%">🍪</span>
-            <span class="decor-item" style="top: 55%">🥛</span>
-            <span class="decor-item" style="top: 70%">❄️</span>
-            <span class="decor-item" style="top: 85%">⭐</span>
-        </div>
-        <div class="section-header">
-            <span class="chapter-num">Chapter II</span>
-            <h2>The Date</h2>
-            <p class="chapter-subtitle">A day full of creativity, food, and wandering</p>
-        </div>
-        
-        <div class="content-wrapper date-content">
-            <!-- Workshop Tô Dĩa -->
-            <div class="date-segment">
-                <div class="segment-header">
-                    <span class="segment-icon">🎨</span>
-                    <h3>Workshop Tô Dĩa</h3>
-                </div>
-                <div class="story-text">
-                    <p>
-                        We started our date at this super cute workshop — Tô Dĩa. 
-                        The atmosphere was so cozy and creative! We spent time together 
-                        brainstorming ideas for our designs. In the end, we went with 
-                        something simple but still took our time to carefully color everything.
-                    </p>
+    <!-- SECTION 2: 8 HOURS OF MMV & FALLING ASLEEP ON CALL -->
+    <section class="section" id="thedate">
+        <div class="section-content">
+            <h2 class="section-title">8 Hours of MMV &amp; Falling Asleep on Call 🌙</h2>
+            <p class="section-subtitle">Our dates were endless fun together...</p>
+
+            <div class="love-letter">
+                <p>We had so many dates always playing MMV together — sometimes playing for up to 8 hours straight and still never getting tired of each other 🎮💫.</p>
+                <p>After our dates, we kept flirting and calling each other the cutest names 🤭😉. And every night, we’d talk until both of us fell asleep on call, not wanting to hang up even for a second.</p>
+                <p class="signature">My heart stays on call with yours,<br><span class="heart-sig">♥</span> Oliver</p>
+            </div>
+
+            <div class="photo-gallery">
+                <div class="photo-frame" id="workshop-photo-1">
+                    <div class="photo-placeholder">
+                        <span class="placeholder-icon">🎮</span>
+                        <span class="placeholder-text">Tap to reveal</span>
+                    </div>
+                    <img class="hidden" alt="8 hours of MMV">
+                    <div class="photo-caption">8 hours of playing MMV together 🎮💫</div>
                 </div>
 
-                <div class="workshop-gallery">
-                    <div class="workshop-photos-large">
-                        <div class="photo-frame" id="workshop-photo-1">
-                            <div class="photo-placeholder">
-                                <span class="placeholder-icon">🖼️</span>
-                                <span class="placeholder-text">Click to reveal</span>
-                            </div>
-                            <img src="" alt="Workshop atmosphere" class="hidden">
-                            <div class="photo-caption">The cute workshop atmosphere</div>
-                        </div>
-                        <div class="photo-frame" id="workshop-photo-2">
-                            <div class="photo-placeholder">
-                                <span class="placeholder-icon">🖼️</span>
-                                <span class="placeholder-text">Click to reveal</span>
-                            </div>
-                            <img src="" alt="Workshop atmosphere" class="hidden">
-                            <div class="photo-caption">Getting creative together</div>
-                        </div>
-                        <div class="photo-frame" id="workshop-photo-3">
-                            <div class="photo-placeholder">
-                                <span class="placeholder-icon">🖼️</span>
-                                <span class="placeholder-text">Click to reveal</span>
-                            </div>
-                            <img src="" alt="Workshop atmosphere" class="hidden">
-                            <div class="photo-caption">Our creative space</div>
-                        </div>
+                <div class="photo-frame" id="workshop-photo-2">
+                    <div class="photo-placeholder">
+                        <span class="placeholder-icon">🤭</span>
+                        <span class="placeholder-text">Tap to reveal</span>
                     </div>
+                    <img class="hidden" alt="Flirting and cute names">
+                    <div class="photo-caption">Flirting and cute names all night 🤭</div>
+                </div>
 
-                    <div class="video-container" id="timelapse-container">
-                        <div class="video-placeholder" id="video-placeholder">
-                            <span class="placeholder-icon">🎬</span>
-                            <span class="placeholder-text">Click to watch our timelapse</span>
-                        </div>
-                        <video id="timelapse-video" class="hidden" muted playsinline>
-                            <source src="image_asset/7.mp4" type="video/mp4">
-                        </video>
-                        <div class="video-caption">Our creative process ✨</div>
+                <div class="photo-frame" id="workshop-photo-3">
+                    <div class="photo-placeholder">
+                        <span class="placeholder-icon">🌙</span>
+                        <span class="placeholder-text">Tap to reveal</span>
                     </div>
+                    <img class="hidden" alt="Falling asleep on call">
+                    <div class="photo-caption">Both of us falling asleep on call 🌙❤️</div>
                 </div>
             </div>
 
-            <!-- Sushi Restaurant -->
-            <div class="date-segment">
-                <div class="segment-header">
-                    <span class="segment-icon">🍣</span>
-                    <h3>Sushi Time!</h3>
-                </div>
-                <div class="story-text">
-                    <p>
-                        After spending so much time at the workshop, we were both starving! 
-                        We headed to a cozy sushi restaurant and devoured everything. 
-                        No pictures here — we were too busy eating and chatting! 
-                        The food was amazing, but the conversation and the atmosphere 
-                        with you made it even better.
-                    </p>
-                </div>
-                <div class="no-photo-note">
-                    <span>🍱</span>
-                    <p><em>Too busy enjoying our meal and each other's company to take photos!</em></p>
-                </div>
+            <div class="center-button">
+                <button class="nav-btn" onclick="goToSection('after')">Next Chapter ❤️</button>
             </div>
-
-            <!-- Walking Around -->
-            <div class="date-segment">
-                <div class="segment-header">
-                    <span class="segment-icon">🚶</span>
-                    <h3>Walking Through the City</h3>
-                </div>
-                <div class="story-text">
-                    <p>
-                        With full stomachs and happy hearts, we took a lovely walk 
-                        around some famous spots — Nhà thờ Đức Bà and phố đi bộ. 
-                        The Christmas lights were everywhere, and being with you 
-                        made everything feel magical.
-                    </p>
-                </div>
-
-                <div class="walking-gallery">
-                    <div class="photo-frame" id="walking-photo-1">
-                        <div class="photo-placeholder">
-                            <span class="placeholder-icon">🎨</span>
-                            <span class="placeholder-text">Click to reveal</span>
-                        </div>
-                        <img src="" alt="Our artwork front" class="hidden">
-                        <div class="photo-caption">Our artwork - Front side</div>
-                    </div>
-                    <div class="photo-frame" id="walking-photo-2">
-                        <div class="photo-placeholder">
-                            <span class="placeholder-icon">🎨</span>
-                            <span class="placeholder-text">Click to reveal</span>
-                        </div>
-                        <img src="" alt="Our artwork back" class="hidden">
-                        <div class="photo-caption">Our artwork - Back side</div>
-                    </div>
-                    <div class="photo-frame featured" id="walking-photo-3">
-                        <div class="photo-placeholder">
-                            <span class="placeholder-icon">📸</span>
-                            <span class="placeholder-text">Click to reveal</span>
-                        </div>
-                        <img src="" alt="Our cute picture" class="hidden">
-                        <div class="photo-caption">Us! 💕</div>
-                    </div>
-                </div>
-            </div>
-
-            <div class="memory-note highlight">
-                <span class="note-icon">✨</span>
-                <p>"This was the day I realized how much I enjoy spending time with you."</p>
-            </div>
-        </div>
-
-        <div class="nav-buttons">
-            <button class="nav-btn secondary" onclick="goToSection('preparation')">← Preparation</button>
-            <button class="nav-btn primary" onclick="goToSection('after')">After The Date →</button>
         </div>
     </section>
 
-    <!-- After The Date Section -->
-    <section id="after">
-        <!-- Side Decorations - After The Date -->
-        <div class="side-decor left">
-            <span class="decor-item" style="top: 5%">🎄</span>
-            <span class="decor-item" style="top: 18%">🎀</span>
-            <span class="decor-item" style="top: 31%">🕯️</span>
-            <span class="decor-item" style="top: 44%">🎁</span>
-            <span class="decor-item" style="top: 57%">🧣</span>
-            <span class="decor-item" style="top: 70%">⛄</span>
-            <span class="decor-item" style="top: 83%">✨</span>
-            <span class="decor-item" style="top: 96%">❄️</span>
-        </div>
-        <div class="side-decor right">
-            <span class="decor-item" style="top: 8%">🌟</span>
-            <span class="decor-item" style="top: 21%">🔔</span>
-            <span class="decor-item" style="top: 34%">🎅</span>
-            <span class="decor-item" style="top: 47%">🎄</span>
-            <span class="decor-item" style="top: 60%">🦌</span>
-            <span class="decor-item" style="top: 73%">🎁</span>
-            <span class="decor-item" style="top: 86%">⭐</span>
-        </div>
-        <div class="section-header">
-            <span class="chapter-num">Chapter III</span>
-            <h2>After The Date</h2>
-            <p class="chapter-subtitle">A little surprise awaits...</p>
-        </div>
-        
-        <div class="content-wrapper after-content">
-            <div class="story-text intro-mystery">
-                <p>
-                    The date ended, but the memories stayed with me forever. 
-                    But wait... I have some fun challenges for you! 🎁
-                </p>
-                <p class="mystery-text">
-                    ✨ Answer correctly to unlock special surprises... ✨
-                </p>
+    <!-- SECTION 3: 24H CALLS, QUIZZES & SOULMATE -->
+    <section class="section" id="after">
+        <div class="section-content">
+            <h2 class="section-title">24h Calls &amp; My Soulmate ♾️</h2>
+            <p class="section-subtitle">Always telling each other how much we love each other...</p>
+
+            <div class="love-letter">
+                <p>From 8-hour MMV dates to staying on call for 24 hours and even more — we never run out of things to say or ways to show love.</p>
+                <p>We always tell each other how much we love each other. The face I fell for, the eyes I got lost in, my soulmate — all in one person: you, Xin ♾️❤️.</p>
+                <p class="signature">Forever yours,<br><span class="heart-sig">♥</span> Oliver</p>
             </div>
 
-            <!-- Quiz 1: Signature Icons -->
-            <div class="quiz-container" id="quiz-1">
+            <div class="photo-gallery">
+                <div class="photo-frame" id="after-photo-1">
+                    <div class="photo-placeholder">
+                        <span class="placeholder-icon">📞</span>
+                        <span class="placeholder-text">Tap to reveal</span>
+                    </div>
+                    <img class="hidden" alt="24h calls">
+                    <div class="photo-caption">Staying on call for 24h and more 📞♾️</div>
+                </div>
+
+                <div class="photo-frame" id="after-photo-2">
+                    <div class="photo-placeholder">
+                        <span class="placeholder-icon">❤️</span>
+                        <span class="placeholder-text">Tap to reveal</span>
+                    </div>
+                    <img class="hidden" alt="Telling each other I love you">
+                    <div class="photo-caption">Always telling each other “I love you” ❤️</div>
+                </div>
+
+                <div class="photo-frame" id="after-photo-3">
+                    <div class="photo-placeholder">
+                        <span class="placeholder-icon">♾️</span>
+                        <span class="placeholder-text">Tap to reveal</span>
+                    </div>
+                    <img class="hidden" alt="My soulmate">
+                    <div class="photo-caption">My soulmate — beyond infinity ♾️</div>
+                </div>
+            </div>
+
+            <!-- QUIZ 1 -->
+            <div class="quiz-section" id="quiz-1">
                 <div class="quiz-card">
                     <div class="quiz-header">
                         <span class="quiz-icon">🤭</span>
-                        <h4>Quiz #1</h4>
+                        <h3>Quiz #1</h3>
                     </div>
+                    <p class="quiz-intro">Let’s test how well you remember our beginning, gorgeous ✨</p>
                     <div class="quiz-question">
-                        <p class="quiz-intro">Wanna know how <strong>Cát Tiên</strong> looked after the date? 👀✨</p>
-                        <p>What are the signature icons of <strong>Cát Tiên</strong>?</p>
-                        <p class="quiz-hint">(Select TWO correct answers)</p>
+                        <p>Where did we meet?</p>
+                        <p class="quiz-subtext">(Select ONE correct answer)</p>
                     </div>
-                    
-                    <div class="quiz-options" id="quiz-1-options">
-                        <!-- Options will be randomized by JavaScript -->
-                    </div>
-
-                    <button class="submit-quiz-btn" onclick="submitQuiz1()">
-                        Submit Answer
-                    </button>
-
+                    <div class="quiz-options" id="quiz-1-options"></div>
+                    <button class="submit-quiz-btn" onclick="submitQuiz1()">Submit Answer</button>
                     <div class="quiz-feedback" id="quiz-1-feedback"></div>
                 </div>
             </div>
 
-            <!-- Reward 1: Instagram Photo -->
+            <!-- REWARD 1 -->
             <div class="reward-section hidden" id="reward-section-1">
                 <div class="reward-reveal" id="reward-reveal-1">
-                    <div class="confetti-burst">🎉</div>
-                    <h4>You know about Cát Tiên so well! 💅✨</h4>
-                </div>
-                
-                <div class="reward-card instagram-reward">
-                    <div class="instagram-decorations">
-                        <span class="deco-nail">💅</span>
-                        <span class="deco-spark">✨</span>
-                        <span class="deco-nail">💅</span>
-                        <span class="deco-spark">✨</span>
-                    </div>
-                    <img src="image_asset/11.jpg" alt="Her Instagram post" class="reward-card-image">
-                    <div class="instagram-caption">Her Instagram Story 💫</div>
-                </div>
-
-                <div class="memory-note special">
-                    <span class="note-icon">💭</span>
-                    <p>
-                        When I saw this on her Instagram story, my heart melted. 
-                        She looked so cute! I was so happy that she shared our moment. 
-                        At 23, she's the most beautiful person I've ever met, 
-                        and I'm so glad this day happened.
-                    </p>
+                    <h4>Correct! Good job gorgeous 🤭✨</h4>
+                    <p>MMV was where our forever started 💫</p>
                 </div>
             </div>
 
-            <!-- Quiz 2: First Date -->
-            <div class="quiz-container hidden" id="quiz-2">
+            <!-- QUIZ 2 -->
+            <div class="quiz-section hidden" id="quiz-2">
                 <div class="quiz-card">
                     <div class="quiz-header">
-                        <span class="quiz-icon">📅</span>
-                        <h4>Quiz #2</h4>
+                        <span class="quiz-icon">🎂</span>
+                        <h3>Quiz #2</h3>
                     </div>
+                    <p class="quiz-intro">Want to know how Oliver feels about his angel? 😉❤️</p>
                     <div class="quiz-question">
-                        <p class="quiz-intro">Want to know how Nguyên feeling about the date with you? 🥰💭</p>
-                        <p>When did we have our <strong>first date</strong>?</p>
+                        <p>When is Xin the angel’s birthday?</p>
                     </div>
-                    
                     <div class="date-picker-container">
-                        <input type="date" id="date-picker-1" class="date-picker">
+                        <select id="date-picker-1" class="date-picker">
+                            <option value="">Choose the special day...</option>
+                            <option value="May 22nd">May 22nd</option>
+                            <option value="December 5th">December 5th</option>
+                            <option value="May 23rd">May 23rd</option>
+                        </select>
                     </div>
-
-                    <button class="submit-quiz-btn" onclick="submitQuiz2()">
-                        Submit Answer
-                    </button>
-
+                    <button class="submit-quiz-btn" onclick="submitQuiz2()">Submit Answer</button>
                     <div class="quiz-feedback" id="quiz-2-feedback"></div>
                 </div>
             </div>
 
-            <!-- Reward 2: Photo 12 -->
+            <!-- REWARD 2 -->
             <div class="reward-section hidden" id="reward-section-2">
                 <div class="reward-reveal" id="reward-reveal-2">
-                    <div class="confetti-burst">🎉</div>
-                    <h4>You remembered! That day was magical! 💫</h4>
-                </div>
-                
-                <div class="reward-card">
-                    <img src="image_asset/12.jpg" alt="Our special moment" class="reward-card-image">
+                    <h4>Correct! Good job clever 😉🎂</h4>
+                    <p>May 22nd — the day my angel Xin was born ✨</p>
                 </div>
             </div>
 
-            <!-- Quiz 3: Birthday -->
-            <div class="quiz-container hidden" id="quiz-3">
+            <!-- QUIZ 3 -->
+            <div class="quiz-section hidden" id="quiz-3">
                 <div class="quiz-card">
                     <div class="quiz-header">
-                        <span class="quiz-icon">🎂</span>
-                        <h4>Quiz #3</h4>
+                        <span class="quiz-icon">♾️</span>
+                        <h3>Quiz #3</h3>
                     </div>
+                    <p class="quiz-intro">One last question before our Christmas surprise... 🎄♾️</p>
                     <div class="quiz-question">
-                        <p class="quiz-intro">Want to know the vibe Nguyên promise with you in the afternoon? 🌅✨</p>
-                        <p>When is the birthday of <strong>Công Nguyên</strong>?</p>
+                        <p>How much do we love each other?</p>
                     </div>
-                    
                     <div class="date-picker-container">
-                        <input type="date" id="date-picker-2" class="date-picker">
+                        <select id="date-picker-2" class="date-picker">
+                            <option value="">Choose your answer...</option>
+                            <option value="10%">10%</option>
+                            <option value="100%">100%</option>
+                            <option value="♾️%">♾️%</option>
+                        </select>
                     </div>
-
-                    <button class="submit-quiz-btn" onclick="submitQuiz3()">
-                        Submit Answer
-                    </button>
-
+                    <button class="submit-quiz-btn" onclick="submitQuiz3()">Submit Answer</button>
                     <div class="quiz-feedback" id="quiz-3-feedback"></div>
                 </div>
             </div>
 
-            <!-- Reward 3: Video 13 -->
+            <!-- REWARD 3 -->
             <div class="reward-section hidden" id="reward-section-3">
                 <div class="reward-reveal" id="reward-reveal-3">
-                    <div class="confetti-burst">🎉</div>
-                    <h4>You're amazing! Here's a special gift! 🎄</h4>
-                </div>
-                
-                <div class="reward-card video-reward">
-                    <div class="garland-border-small">
-                        <div class="garland-corner tl">🎄</div>
-                        <div class="garland-corner tr">⭐</div>
-                        <div class="garland-corner bl">⭐</div>
-                        <div class="garland-corner br">🎄</div>
-                        <video id="birthday-video" controls class="reward-card-video">
-                            <source src="image_asset/13.mp4" type="video/mp4">
-                        </video>
-                    </div>
+                    <h4>Correct! Good job gorgeous ♾️❤️</h4>
+                    <p>Infinite love is the only answer for us.</p>
                 </div>
             </div>
 
-            <!-- Our Gifts Section -->
-            <div class="our-gifts-section hidden" id="our-gifts-section">
-                <div class="gifts-header">
-                    <span class="gifts-icon">🎁</span>
-                    <h3>Our Gifts</h3>
-                    <p class="gifts-subtitle">The sweetest exchange 💕</p>
+            <!-- EXTRA GIFT PHOTOS (Unlocked after Quiz 3) -->
+            <div class="photo-gallery hidden" id="our-gifts-section">
+                <div class="photo-frame gift-card" id="gift-14">
+                    <div class="photo-placeholder">
+                        <span class="placeholder-icon">❤️</span>
+                        <span class="placeholder-text">Tap to reveal</span>
+                    </div>
+                    <img class="hidden" alt="With all my heart, Oliver">
+                    <div class="photo-caption">With all my heart, Oliver ❤️</div>
                 </div>
 
-                <!-- My Gift to Her -->
-                <div class="gift-item">
-                    <div class="gift-label">
-                        <span>💐</span>
-                        <h4>My Gift to You</h4>
+                <div class="photo-frame gift-card" id="gift-15">
+                    <div class="photo-placeholder">
+                        <span class="placeholder-icon">🎄</span>
+                        <span class="placeholder-text">Tap to reveal</span>
                     </div>
-                    <div class="gift-card" id="gift-14">
-                        <div class="photo-placeholder">
-                            <span class="placeholder-icon">🌸</span>
-                            <span class="placeholder-text">Click to reveal</span>
-                        </div>
-                        <img src="" alt="My gift - Flowers" class="hidden">
-                    </div>
-                    <div class="gift-story">
-                        <p>
-                            A week before our date, I scrolled through all your TikToks 
-                            trying to guess your favorite color 🎨 I noticed you loved 
-                            soft, dreamy vibes so I picked flowers in <strong>light blue</strong> 
-                            with a <strong>white background</strong> and some 
-                            <strong>light pink</strong> blooms. 
-                        </p>
-                        <p class="gift-note">
-                            It really matched your vibe on the date! 😊💐
-                        </p>
-                    </div>
-                </div>
-
-                <!-- Her Gift to Me -->
-                <div class="gift-item">
-                    <div class="gift-label">
-                        <span>🎁</span>
-                        <h4>Your Gift to Me</h4>
-                    </div>
-                    <div class="gift-card" id="gift-15">
-                        <div class="photo-placeholder">
-                            <span class="placeholder-icon">✨</span>
-                            <span class="placeholder-text">Click to reveal</span>
-                        </div>
-                        <img src="" alt="Her gift from Indonesia" class="hidden">
-                    </div>
-                    <div class="gift-story">
-                        <p>
-                            This gift came from your business trip to <strong>Indonesia</strong> — 
-                            your first abroad trip! A result of all your effort and hard work 
-                            through your journey. I'm so proud of you! 
-                        </p>
-                        <p class="gift-note">
-                            To be honest, I was so nervous during the week before meeting you 
-                            that I didn't expect any gift at all! 😅 So when you gave me this, 
-                            I was completely surprised and so happy! 🥹💕
-                        </p>
-                    </div>
+                    <img class="hidden" alt="Merry Christmas 2026, Xin">
+                    <div class="photo-caption">Merry Christmas 2026, Xin 🎄</div>
                 </div>
             </div>
-        </div>
 
-        <div class="nav-buttons">
-            <button class="nav-btn secondary" onclick="goToSection('thedate')">← The Date</button>
-            <button class="nav-btn primary" onclick="goToSection('finale')">Our Story →</button>
+            <div class="center-button">
+                <button class="nav-btn" onclick="goToSection('finale')">To My Love Letter 💌</button>
+            </div>
         </div>
     </section>
 
-    <!-- Finale Section -->
-    <section id="finale">
-        <!-- Side Decorations - Finale -->
-        <div class="side-decor left">
-            <span class="decor-item" style="top: 10%">💝</span>
-            <span class="decor-item" style="top: 30%">🎄</span>
-            <span class="decor-item" style="top: 50%">👼</span>
-            <span class="decor-item" style="top: 70%">🌟</span>
-            <span class="decor-item" style="top: 90%">💖</span>
-        </div>
-        <div class="side-decor right">
-            <span class="decor-item" style="top: 15%">🎁</span>
-            <span class="decor-item" style="top: 35%">✨</span>
-            <span class="decor-item" style="top: 55%">🕯️</span>
-            <span class="decor-item" style="top: 75%">🎄</span>
-            <span class="decor-item" style="top: 95%">💕</span>
-        </div>
-        <div class="finale-content">
-            <div class="heart-container">
-                <div class="floating-hearts">
-                    <span>❤️</span><span>💕</span><span>❤️</span>
-                    <span>💕</span><span>❤️</span><span>💕</span>
-                </div>
-            </div>
-            
-            <h2 class="finale-title">To My Dearest Cát Tiên</h2>
-            
+    <!-- FINALE -->
+    <section class="section" id="finale">
+        <div class="section-content">
+            <h2 class="section-title">To My Dearest Xin ❤️</h2>
+
             <div class="love-letter">
-                <p>
-                    Looking back at our first date fills my heart with so much warmth.
-                </p>
-                <p>
-                    That day was something special. You came into my world 
-                    and made everything brighter, more colorful, more fun.
-                </p>
-                <p>
-                    Thank you for being you. Thank you for every smile, 
-                    every laugh, every moment we've shared together.
-                </p>
-                <p class="signature">
-                    Thinking of you always,<br>
-                    <span class="heart-sig">♥</span>
-                </p>
+                <p>We met on MMV, and I instantly fell for you. I spent the whole week trying to get your attention — and when you actually liked it, I confessed, and you immediately said yes.</p>
+                <p>We had so many dates playing MMV together for up to 8 hours straight, flirting and calling each other cute names, then falling asleep on call every night. We stayed on calls for 24 hours and more, always telling each other how much we love each other.</p>
+                <p>The face I fell for, the eyes I got lost in, and my soulmate — all in one person. You turned my darkest night into my brightest light.</p>
+                <p class="signature">Thinking of you always,<br><span class="heart-sig">♥</span> Oliver</p>
             </div>
 
-            <div class="christmas-wish-section">
-                <p class="wish-intro">🎄 One more surprise awaits... 🎄</p>
-                <button class="nav-btn glow-btn" onclick="goToSection('christmas-gift')">
-                    Open Your Christmas Gift
-                    <span class="arrow">🎁</span>
-                </button>
+            <div class="center-button">
+                <button class="nav-btn" onclick="goToSection('christmas-gift')">Open Your Christmas Gift 🎁</button>
+                <button class="nav-btn secondary" onclick="resetAndRestart()">Relive Our Memory Again 💕</button>
             </div>
-
-            <button class="nav-btn secondary" onclick="location.reload()">
-                Relive Our Memory Again
-            </button>
         </div>
     </section>
 
-    <!-- Christmas Gift Section -->
-    <section id="christmas-gift">
-        <!-- Side Decorations - Christmas Gift -->
-        <div class="side-decor left">
-            <span class="decor-item" style="top: 10%">🎁</span>
-            <span class="decor-item" style="top: 25%">🎄</span>
-            <span class="decor-item" style="top: 40%">🎀</span>
-            <span class="decor-item" style="top: 55%">✨</span>
-            <span class="decor-item" style="top: 70%">🎅</span>
-            <span class="decor-item" style="top: 85%">🌟</span>
-        </div>
-        <div class="side-decor right">
-            <span class="decor-item" style="top: 15%">🎁</span>
-            <span class="decor-item" style="top: 30%">🔔</span>
-            <span class="decor-item" style="top: 45%">❄️</span>
-            <span class="decor-item" style="top: 60%">🎄</span>
-            <span class="decor-item" style="top: 75%">⭐</span>
-            <span class="decor-item" style="top: 90%">🎁</span>
-        </div>
-        <div class="gift-scene">
-            <!-- Gift Box -->
-            <div class="gift-box-container" id="gift-box" onclick="openGiftBox()">
-                <div class="gift-box">
-                    <div class="gift-lid">
-                        <div class="gift-bow">🎀</div>
+    <!-- CHRISTMAS GIFT SECTION -->
+    <section class="section" id="christmas-gift">
+        <div class="section-content">
+            <h2 class="section-title">A Special Surprise For You ✨</h2>
+
+            <div class="gift-scene">
+                <div class="gift-box-container" id="gift-box" onclick="openGiftBox()">
+                    <div class="gift-box">
+                        <div class="gift-lid">
+                            <div class="gift-bow">🎀</div>
+                        </div>
+                        <div class="gift-body">
+                            <div class="gift-ribbon-v"></div>
+                            <div class="gift-ribbon-h"></div>
+                        </div>
                     </div>
-                    <div class="gift-body">
-                        <div class="gift-ribbon-v"></div>
-                        <div class="gift-ribbon-h"></div>
-                    </div>
+                    <p class="gift-hint">✨ Tap to open! ✨</p>
                 </div>
-                <p class="gift-hint">✨ Tap to open! ✨</p>
             </div>
 
             <!-- Countdown -->
@@ -638,101 +922,70 @@
                 <div class="countdown-number" id="countdown-number">3</div>
             </div>
 
-            <!-- Confetti Container -->
+            <!-- Confetti -->
             <div class="confetti-container hidden" id="confetti-container"></div>
 
             <!-- Christmas Letter -->
             <div class="christmas-letter-container hidden" id="christmas-letter">
                 <div class="letter-envelope">
-                    <div class="envelope-flap"></div>
-                    <div class="letter-content">
-                        <div class="letter-header">
-                            <span class="letter-decoration">🎄</span>
-                            <span class="letter-decoration">⭐</span>
-                            <span class="letter-decoration">🎄</span>
-                        </div>
-                        <div class="letter-body">
-                            <p class="letter-greeting">Dear Cát Tiên,</p>
-                            <p>
-                                Thank you for choosing to match me, spending your quality time, 
-                                trust and sharing your life with me.
-                            </p>
-                            <p>
-                                In our first date, I felt so lucky to have a chance to meet you 
-                                and I appreciate every moment with you.
-                            </p>
-                            <p>
-                                I really hope that we will have another date so that I can confess 
-                                these words from the bottom of my heart.
-                            </p>
-                            <p class="letter-closing">
-                                Merry Christmas 2025! 🎄<br>
-                                <span class="letter-signature">With all my heart,</span><br>
-                                <span class="letter-name">Công Nguyên ❤️</span>
-                            </p>
-                        </div>
-                        <div class="letter-footer">
-                            <span>❄️</span><span class="secret-gift-btn" id="secret-gift-btn" onclick="showSecretQuiz()">🎁</span><span>❄️</span>
-                        </div>
+                    <div class="letter-header">
+                        <span class="letter-decoration">🎄</span>
+                        <span class="letter-decoration">⭐</span>
+                        <span class="letter-decoration">🎄</span>
+                    </div>
+                    <div class="letter-body">
+                        <p class="letter-greeting">Dear Xin,</p>
+                        <p>We met on MMV, and the moment I saw you it felt like a path of light in the dark. I chased your attention all week, confessed, and you said yes — the best yes of my life.</p>
+                        <p>Since then we’ve played MMV together for 8 hours, flirted with cute names, fallen asleep on call, and stayed on call for 24 hours and more. Every day I get to tell you how much I love you.</p>
+                        <p>The face I fell for, the eyes I got lost in, my soulmate, my angel. I love you to infinity and beyond.</p>
+                        <p class="letter-closing">
+                            Merry Christmas 2026! 🎄<br>
+                            <span class="letter-signature">With all my heart,</span><br>
+                            <span class="letter-name">Oliver ❤️</span>
+                        </p>
+                    </div>
+                    <div class="letter-footer">
+                        <button id="secret-gift-btn" onclick="showSecretQuiz()" title="Secret Surprise">🎁</button>
                     </div>
                 </div>
+            </div>
 
-                <!-- Secret Quiz for Cát Tiên's Birthday -->
-                <div class="secret-quiz-container hidden" id="secret-quiz">
-                    <div class="secret-quiz-card">
-                        <div class="secret-quiz-header">
-                            <span class="secret-icon">🤫</span>
-                            <h4>Secret Surprise!</h4>
-                        </div>
-                        <div class="secret-quiz-question">
-                            <p class="secret-intro">Psst... wanna see Cát Tiên's reaction? 🥰✨</p>
-                            <p>Enter <strong>her birthday</strong> to unlock!</p>
-                        </div>
-                        
-                        <div class="date-picker-container">
-                            <input type="date" id="secret-date-picker" class="date-picker">
-                        </div>
-
-                        <button class="submit-quiz-btn" onclick="submitSecretQuiz()">
-                            Unlock! 🔓
-                        </button>
-
-                        <div class="quiz-feedback" id="secret-quiz-feedback"></div>
+            <!-- Secret Quiz -->
+            <div class="secret-quiz-container hidden" id="secret-quiz">
+                <div class="secret-quiz-card">
+                    <div class="quiz-header">
+                        <span class="quiz-icon">🎁</span>
+                        <h3>Secret Surprise!</h3>
                     </div>
+                    <p class="quiz-intro">Psst... wanna unlock Oliver’s secret message? 🤭✨</p>
+                    <p style="margin-bottom:14px;">Enter <strong>Xin’s birthday</strong> to unlock!</p>
+                    <div class="date-picker-container">
+                        <input type="date" id="secret-date-picker" class="date-picker">
+                    </div>
+                    <button class="submit-quiz-btn" onclick="submitSecretQuiz()">Unlock! 🔓</button>
+                    <div class="quiz-feedback" id="secret-quiz-feedback"></div>
                 </div>
+            </div>
 
-                <!-- Secret Reward: Video 16 -->
-                <div class="secret-reward hidden" id="secret-reward">
-                    <div class="reward-reveal" id="secret-reward-reveal">
-                        <div class="confetti-burst">🎉</div>
-                        <h4>You unlocked her reaction! 💕</h4>
-                    </div>
-                    
-                    <div class="reaction-video-container">
-                        <div class="reaction-garland">
-                            <div class="garland-corner tl">💖</div>
-                            <div class="garland-corner tr">✨</div>
-                            <div class="garland-corner bl">✨</div>
-                            <div class="garland-corner br">💖</div>
-                            <video id="reaction-video" controls class="reaction-video">
-                                <source src="image_asset/16.mp4" type="video/mp4">
-                            </video>
-                        </div>
-                    </div>
+            <!-- Secret Reward -->
+            <div class="reward-section hidden" id="secret-reward">
+                <div class="reward-reveal" id="secret-reward-reveal">
+                    <h4>💌 A Secret Note From Oliver</h4>
+                    <p style="line-height:1.75; margin-top:8px;">
+                        From a random MMV match to 8-hour dates, cute names, sleeping on call, and 24h+ calls — you are the face I fell for, the eyes I got lost in, and my soulmate for infinity ♾️.
+                    </p>
+                    <p style="margin-top:12px; color:#ffd700; font-weight:600;">
+                        Good job gorgeous 🤭✨ — Merry Christmas 2026, Xin! ❤️
+                    </p>
                 </div>
-                
-                <div class="center-button">
-                    <button class="nav-btn glow-btn" onclick="location.reload()">
-                        Start Our Journey Again 💕
-                    </button>
-                </div>
+            </div>
+
+            <div class="center-button">
+                <button class="nav-btn" onclick="resetAndRestart()">Start Our Journey Again 💕</button>
             </div>
         </div>
     </section>
 
-    <script src="script.js"></script>
-    
-    <!-- Vercel Analytics -->
-    <script defer src="/_vercel/insights/script.js"></script>
+    <script src="script.js?v=2026"></script>
 </body>
 </html>
