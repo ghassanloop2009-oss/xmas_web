@@ -141,7 +141,7 @@ class MusicController {
 }
 
 // =========================================
-// Section Navigation (Bulletproof - Never Stuck)
+// Section Navigation (Bulletproof)
 // =========================================
 let isTransitioning = false;
 
@@ -186,7 +186,6 @@ function goToSection(sectionId) {
     }, 350);
 }
 
-// Add fadeOut animation
 const style = document.createElement('style');
 style.textContent = `
     @keyframes fadeOut {
@@ -202,7 +201,7 @@ document.head.appendChild(style);
 const mockPhotos = {
     'prep-photo-1': {
         src: 'image_asset/1 jpg.jpg',
-        caption: 'The face I fell for 🤭'
+        caption: 'The face I fell for on MMV 🤭'
     },
     'prep-photo-2': {
         src: 'image_asset/2 jpg.jpg',
@@ -210,38 +209,46 @@ const mockPhotos = {
     },
     'prep-photo-3': {
         src: 'image_asset/3 jpg.jpg',
-        caption: 'My soulmate ♾️'
+        caption: 'The week I tried so hard to get your attention ✨'
     },
 
     'workshop-photo-1': {
         src: 'image_asset/4 jpg.jpg',
-        caption: 'A path of light in the dark night ✨'
+        caption: '8 hours of playing MMV together 🎮💫'
     },
     'workshop-photo-2': {
         src: 'image_asset/5 jpg.jpg',
-        caption: 'My heart still runs to you 🤭'
+        caption: 'Flirting and cute names all night 🤭'
     },
     'workshop-photo-3': {
         src: 'image_asset/6 jpg.jpg',
-        caption: 'Instantly connected, forever bound 💫'
+        caption: 'Both of us falling asleep on call 🌙❤️'
     },
 
     'walking-photo-1': {
         src: 'image_asset/1 jpg.jpg',
-        caption: 'You are my favorite star 🌙'
+        caption: 'Staying on call for 24h and more 📞♾️'
     },
     'walking-photo-2': {
         src: 'image_asset/2 jpg.jpg',
-        caption: 'The night I met my forever ❤️'
+        caption: 'Always telling each other "I love you" ❤️'
     },
     'walking-photo-3': {
         src: 'image_asset/3 jpg.jpg',
-        caption: 'Us — beyond infinity ♾️'
+        caption: 'My soulmate — beyond infinity ♾️'
     },
 
     'after-photo-1': {
         src: 'image_asset/4 jpg.jpg',
-        caption: 'Every moment with you feels like home 💌'
+        caption: 'The face I fell for, the eyes I got lost in 🤭'
+    },
+    'after-photo-2': {
+        src: 'image_asset/5 jpg.jpg',
+        caption: 'My soulmate ♾️😉'
+    },
+    'after-photo-3': {
+        src: 'image_asset/6 jpg.jpg',
+        caption: 'From MMV to forever with you ✨'
     },
 
     'gift-14': {
@@ -269,8 +276,12 @@ function revealPhoto(frame) {
 
     if (photoData) {
         const img = frame.querySelector('img');
+        const placeholder = frame.querySelector('.photo-placeholder');
+
         if (img) {
             img.src = photoData.src;
+            img.classList.remove('hidden');
+            img.style.display = 'block';
 
             const caption = frame.querySelector('.photo-caption, .polaroid-caption');
             if (caption && photoData.caption) {
@@ -278,13 +289,13 @@ function revealPhoto(frame) {
             }
 
             img.onload = () => {
+                if (placeholder) placeholder.style.display = 'none';
                 frame.classList.add('revealed');
                 createSparkles(frame);
             };
 
             img.onerror = () => {
                 frame.classList.add('revealed');
-                const placeholder = frame.querySelector('.photo-placeholder');
                 if (placeholder) {
                     placeholder.style.display = 'flex';
                     placeholder.innerHTML = `
@@ -293,6 +304,10 @@ function revealPhoto(frame) {
                     `;
                 }
             };
+
+            if (img.complete && img.naturalWidth > 0) {
+                img.onload();
+            }
         }
     }
 }
@@ -321,7 +336,6 @@ function createSparkles(element) {
     }
 }
 
-// Add sparkle animation
 const sparkleStyle = document.createElement('style');
 sparkleStyle.textContent = `
     @keyframes sparkleAnim {
@@ -333,7 +347,7 @@ sparkleStyle.textContent = `
 document.head.appendChild(sparkleStyle);
 
 // =========================================
-// Video Timeline (Hidden safely since no videos)
+// Video Timeline (Hidden safely)
 // =========================================
 let timelapseInitialized = false;
 
@@ -461,7 +475,6 @@ function submitQuiz1() {
     }
 }
 
-// Quiz 2: Xin the Angel's Birthday
 function submitQuiz2() {
     const feedback = document.getElementById('quiz-2-feedback');
     const picker = document.getElementById('date-picker-1');
@@ -516,7 +529,6 @@ function submitQuiz2() {
     }
 }
 
-// Quiz 3: How much do we love each other?
 function submitQuiz3() {
     const feedback = document.getElementById('quiz-3-feedback');
     const picker = document.getElementById('date-picker-2');
@@ -539,20 +551,12 @@ function submitQuiz3() {
             const quizContainer = document.getElementById('quiz-3');
             const rewardSection = document.getElementById('reward-section-3');
             const rewardReveal = document.getElementById('reward-reveal-3');
-            const giftsSection = document.getElementById('our-gifts-section');
 
             if (quizContainer) quizContainer.classList.add('completed');
             if (rewardSection) {
                 rewardSection.classList.remove('hidden');
                 rewardSection.classList.add('reveal');
             }
-
-            setTimeout(() => {
-                if (giftsSection) {
-                    giftsSection.classList.remove('hidden');
-                    giftsSection.classList.add('reveal');
-                }
-            }, 500);
 
             setTimeout(() => {
                 if (rewardReveal) {
@@ -577,7 +581,6 @@ function shakeElement(element) {
     setTimeout(() => element.classList.remove('shake'), 500);
 }
 
-// Add shake animation
 const shakeStyle = document.createElement('style');
 shakeStyle.textContent = `
     @keyframes shake {
@@ -623,7 +626,6 @@ class CursorTrail {
     }
 }
 
-// Add trail animation
 const trailStyle = document.createElement('style');
 trailStyle.textContent = `
     @keyframes trailFade {
@@ -657,10 +659,25 @@ function initKeyboardNav() {
 }
 
 // =========================================
+// Helper to build clean photo frame
+// =========================================
+function photoFrameHTML(id, icon, placeholderText, caption) {
+    return `
+        <div class="photo-frame" id="${id}">
+            <div class="photo-placeholder">
+                <span class="placeholder-icon">${icon}</span>
+                <span class="placeholder-text">${placeholderText}</span>
+            </div>
+            <img class="hidden" alt="${caption}">
+            <div class="photo-caption">${caption}</div>
+        </div>
+    `;
+}
+
+// =========================================
 // Customize DOM for Oliver & Xin
 // =========================================
 function customizeSiteForOliverAndXin() {
-    // Inject extra styling for quiz text buttons & selects
     const customStyle = document.createElement('style');
     customStyle.textContent = `
         #quiz-1-options {
@@ -706,7 +723,7 @@ function customizeSiteForOliverAndXin() {
     `;
     document.head.appendChild(customStyle);
 
-    // Replace old names & year across text nodes
+    // 1. Replace old names & year across all text nodes
     const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, null, false);
     let node;
     while ((node = walker.nextNode())) {
@@ -721,24 +738,105 @@ function customizeSiteForOliverAndXin() {
         node.nodeValue = text;
     }
 
-    // Finale Love Story
+    // 2. SECTION 1 (#preparation) — How we met on MMV & the confession
+    const prep = document.getElementById('preparation');
+    if (prep) {
+        prep.innerHTML = `
+            <div class="section-content">
+                <h2 class="section-title">How We Met on MMV ✨</h2>
+                <p class="section-subtitle">The moment my heart ran straight to you...</p>
+
+                <div class="love-letter">
+                    <p>We met on MMV, and the instant I saw you, I fell for you. It was like God gave me a path of light in the middle of a dark, silent night — like my heart wanted to run straight to you.</p>
+                    <p>I spent the whole week trying to get your attention, and the best part? You actually liked it 🤭. So I finally confessed to you — and you immediately said yes 😉❤️.</p>
+                    <p class="signature">The face I fell for 🤭<br><span class="heart-sig">♥</span> Oliver</p>
+                </div>
+
+                <div class="photo-gallery">
+                    ${photoFrameHTML('prep-photo-1', '✨', 'Tap to reveal our beginning', 'The face I fell for on MMV 🤭')}
+                    ${photoFrameHTML('prep-photo-2', '😉', 'Tap to reveal', 'The eyes I got lost in 😉')}
+                    ${photoFrameHTML('prep-photo-3', '💫', 'Tap to reveal', 'The week I tried so hard to get your attention ✨')}
+                </div>
+
+                <div class="center-button">
+                    <button class="nav-btn glow-btn" onclick="goToSection('thedate')">Continue Our Story 💫</button>
+                </div>
+            </div>
+        `;
+    }
+
+    // 3. SECTION 2 (#thedate) — 8 hours of MMV, flirting, cute names, sleeping on call
+    const thedate = document.getElementById('thedate');
+    if (thedate) {
+        thedate.innerHTML = `
+            <div class="section-content">
+                <h2 class="section-title">8 Hours of MMV & Falling Asleep on Call 🌙</h2>
+                <p class="section-subtitle">Our dates were endless fun together...</p>
+
+                <div class="love-letter">
+                    <p>We had so many dates always playing MMV together — sometimes playing for up to 8 hours straight and still never getting tired of each other 🎮💫.</p>
+                    <p>After our dates, we kept flirting and calling each other the cutest names 🤭😉. And every night, we'd talk until both of us fell asleep on call, not wanting to hang up even for a second.</p>
+                    <p class="signature">My heart stays on call with yours,<br><span class="heart-sig">♥</span> Oliver</p>
+                </div>
+
+                <div class="photo-gallery">
+                    ${photoFrameHTML('workshop-photo-1', '🎮', 'Tap to reveal', '8 hours of playing MMV together 🎮💫')}
+                    ${photoFrameHTML('workshop-photo-2', '🤭', 'Tap to reveal', 'Flirting and cute names all night 🤭')}
+                    ${photoFrameHTML('workshop-photo-3', '🌙', 'Tap to reveal', 'Both of us falling asleep on call 🌙❤️')}
+                </div>
+
+                <div class="center-button">
+                    <button class="nav-btn glow-btn" onclick="goToSection('after')">Next Chapter ❤️</button>
+                </div>
+            </div>
+        `;
+    }
+
+    // 4. SECTION 3 (#after) — 24h calls, always saying I love you, soulmate
+    const after = document.getElementById('after');
+    if (after) {
+        after.innerHTML = `
+            <div class="section-content">
+                <h2 class="section-title">24h Calls & My Soulmate ♾️</h2>
+                <p class="section-subtitle">Always telling each other how much we love each other...</p>
+
+                <div class="love-letter">
+                    <p>From 8-hour MMV dates to staying on call for 24 hours and even more — we never run out of things to say or ways to show love.</p>
+                    <p>We always tell each other how much we love each other. The face I fell for, the eyes I got lost in, my soulmate — all in one person: you, Xin ♾️❤️.</p>
+                    <p class="signature">Forever yours,<br><span class="heart-sig">♥</span> Oliver</p>
+                </div>
+
+                <div class="photo-gallery">
+                    ${photoFrameHTML('after-photo-1', '📞', 'Tap to reveal', 'Staying on call for 24h and more 📞♾️')}
+                    ${photoFrameHTML('after-photo-2', '❤️', 'Tap to reveal', 'Always telling each other "I love you" ❤️')}
+                    ${photoFrameHTML('after-photo-3', '♾️', 'Tap to reveal', 'My soulmate — beyond infinity ♾️')}
+                </div>
+
+                <div class="center-button">
+                    <button class="nav-btn glow-btn" onclick="goToSection('finale')">To My Love Letter 💌</button>
+                </div>
+            </div>
+        `;
+    }
+
+    // 5. Finale Love Story
     const finaleLetter = document.querySelector('#finale .love-letter');
     if (finaleLetter) {
         finaleLetter.innerHTML = `
-            <p>We met in a random game, on a night full of darkness and silence. It felt like God gave me a path of light the moment I saw you — like my heart wanted to run straight to you.</p>
-            <p>That same night, I chose not to sleep. That was the night I met my soulmate. It felt like we instantly connected, like two souls finding each other in the quiet of the universe.</p>
-            <p>The face I fell for, the eyes I got lost in, and my soulmate — all in one person. You turned my darkest night into my brightest Christmas.</p>
+            <p>We met on MMV, and I instantly fell for you. I spent the whole week trying to get your attention — and when you actually liked it, I confessed, and you immediately said yes.</p>
+            <p>We had so many dates playing MMV together for up to 8 hours straight, flirting and calling each other cute names, then falling asleep on call every night. We stayed on calls for 24 hours and more, always telling each other how much we love each other.</p>
+            <p>The face I fell for, the eyes I got lost in, and my soulmate — all in one person. You turned my darkest night into my brightest light.</p>
             <p class="signature">Thinking of you always,<br><span class="heart-sig">♥</span> Oliver</p>
         `;
     }
 
-    // Christmas Letter
+    // 6. Christmas Letter
     const letterBody = document.querySelector('#christmas-letter .letter-body');
     if (letterBody) {
         letterBody.innerHTML = `
             <p class="letter-greeting">Dear Xin,</p>
-            <p>We met in a random game on a night full of darkness and silence. It felt like God gave me a path of light the moment I saw you, and my heart just wanted to run to you.</p>
-            <p>That same night I chose not to sleep — it was the night I met my soulmate. We instantly connected, and every moment since has been a gift.</p>
+            <p>We met on MMV, and the moment I saw you it felt like a path of light in the dark. I chased your attention all week, confessed, and you said yes — the best yes of my life.</p>
+            <p>Since then we've played MMV together for 8 hours, flirted with cute names, fallen asleep on call, and stayed on call for 24 hours and more. Every day I get to tell you how much I love you.</p>
             <p>The face I fell for, the eyes I got lost in, my soulmate, my angel. I love you to infinity and beyond.</p>
             <p class="letter-closing">
                 Merry Christmas 2026! 🎄<br>
@@ -748,7 +846,7 @@ function customizeSiteForOliverAndXin() {
         `;
     }
 
-    // Quiz 1 card
+    // 7. Quiz 1 card
     const quiz1Card = document.querySelector('#quiz-1 .quiz-card');
     if (quiz1Card) {
         quiz1Card.innerHTML = `
@@ -767,7 +865,7 @@ function customizeSiteForOliverAndXin() {
         `;
     }
 
-    // Quiz 2 card
+    // 8. Quiz 2 card
     const quiz2Card = document.querySelector('#quiz-2 .quiz-card');
     if (quiz2Card) {
         quiz2Card.innerHTML = `
@@ -792,7 +890,7 @@ function customizeSiteForOliverAndXin() {
         `;
     }
 
-    // Quiz 3 card
+    // 9. Quiz 3 card
     const quiz3Card = document.querySelector('#quiz-3 .quiz-card');
     if (quiz3Card) {
         quiz3Card.innerHTML = `
@@ -817,7 +915,7 @@ function customizeSiteForOliverAndXin() {
         `;
     }
 
-    // Secret Birthday Quiz
+    // 10. Secret Birthday Quiz
     const secretQuiz = document.getElementById('secret-quiz');
     if (secretQuiz) {
         secretQuiz.innerHTML = `
@@ -841,13 +939,13 @@ function customizeSiteForOliverAndXin() {
         `;
     }
 
-    // Replace missing reaction video with Oliver's secret message
+    // 11. Replace missing reaction video with Oliver's secret note
     const reactionVideo = document.getElementById('reaction-video');
     if (reactionVideo && reactionVideo.parentElement) {
         reactionVideo.parentElement.innerHTML = `
             <div style="padding: 24px; text-align: center; color: #fff; background: rgba(255,255,255,0.08); border-radius: 16px; line-height: 1.7;">
                 <p style="font-size: 1.15rem; margin-bottom: 10px;">💌 <strong>A secret note from Oliver:</strong></p>
-                <p>You are the light God placed in my dark night, the face I fell for, the eyes I got lost in, and my soulmate for infinity ♾️.</p>
+                <p>From a random MMV match to 8-hour dates, cute names, sleeping on call, and 24h+ calls — you are the face I fell for, the eyes I got lost in, and my soulmate for infinity ♾️.</p>
                 <p style="margin-top: 10px;">Good job gorgeous 🤭✨ — Merry Christmas 2026, Xin! ❤️</p>
             </div>
         `;
@@ -861,7 +959,6 @@ function customizeSiteForOliverAndXin() {
 // Initialize Everything
 // =========================================
 document.addEventListener('DOMContentLoaded', () => {
-    // Force clean landing section active FIRST so navigation never gets stuck
     document.querySelectorAll('.section').forEach(s => {
         s.classList.remove('active');
         s.style.display = 'none';
@@ -873,7 +970,6 @@ document.addEventListener('DOMContentLoaded', () => {
         landing.classList.add('active');
     }
 
-    // Wrap each init in try/catch so one issue never blocks the rest
     try { customizeSiteForOliverAndXin(); } catch (e) { console.error(e); }
     try { new SnowEffect(); } catch (e) { console.error(e); }
     try { new MusicController(); } catch (e) { console.error(e); }
@@ -944,7 +1040,6 @@ function submitSecretQuiz() {
     const selectedMonth = selected.getMonth() + 1;
     const selectedDay = selected.getDate();
 
-    // Xin's birthday: May 22
     const correctMonth = 5;
     const correctDay = 22;
 
