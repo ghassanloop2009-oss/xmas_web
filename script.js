@@ -67,7 +67,7 @@ class SnowEffect {
 }
 
 // =========================================
-// Music Controller
+// Music Controller (Auto-finds any real .mp3 in repo)
 // =========================================
 class MusicController {
     constructor() {
@@ -80,8 +80,12 @@ class MusicController {
 
         this.audio.volume = 0.5;
 
-        this.btn.addEventListener('click', () => this.toggle());
-        this.tryAutoPlay();
+        this.btn.addEventListener('click', () => {
+            this.loadBestAudio().finally(() => this.toggle());
+        });
+
+        // Auto-detect real MP3 file from repo and preload it
+        this.loadBestAudio().then(() => this.tryAutoPlay());
 
         this.retryInterval = setInterval(() => {
             if (!this.isPlaying) {
@@ -89,14 +93,38 @@ class MusicController {
             } else {
                 clearInterval(this.retryInterval);
             }
-        }, 1000);
+        }, 1500);
 
-        const startMusic = () => this.autoStart();
-        document.addEventListener('click', startMusic);
-        document.addEventListener('keydown', startMusic);
-        document.addEventListener('mousemove', startMusic, { once: true });
+        const startMusic = () => {
+            this.loadBestAudio().finally(() => this.autoStart());
+        };
+        document.addEventListener('click', startMusic, { once: true });
+        document.addEventListener('keydown', startMusic, { once: true });
         document.addEventListener('touchstart', startMusic, { once: true });
-        document.addEventListener('scroll', startMusic, { once: true });
+    }
+
+    async loadBestAudio() {
+        try {
+            const res = await fetch('https://api.github.com/repos/ghassanloop2009-oss/xmas_web/contents/');
+            if (res.ok) {
+                const files = await res.json();
+                // Find an actual MP3 file larger than 50KB (ignores 1-byte dummy files)
+                const mp3 = files.find(f =>
+                    f.type === 'file' &&
+                    f.name.toLowerCase().endsWith('.mp3') &&
+                    f.size > 50000
+                );
+                if (mp3) {
+                    const url = mp3.download_url || ('./' + encodeURIComponent(mp3.name));
+                    if (this.audio.src !== url) {
+                        this.audio.src = url;
+                        this.audio.load();
+                    }
+                }
+            }
+        } catch (e) {
+            console.log('Using default audio path:', e);
+        }
     }
 
     tryAutoPlay() {
@@ -240,15 +268,15 @@ const mockPhotos = {
 
     'after-photo-1': {
         src: 'image_asset/4 jpg.jpg',
-        caption: 'The face I fell for, the eyes I got lost in 🤭'
+        caption: 'Staying on call for 24h and more 📞♾️'
     },
     'after-photo-2': {
         src: 'image_asset/5 jpg.jpg',
-        caption: 'My soulmate ♾️😉'
+        caption: 'Always telling each other "I love you" ❤️'
     },
     'after-photo-3': {
         src: 'image_asset/6 jpg.jpg',
-        caption: 'From MMV to forever with you ✨'
+        caption: 'My soulmate — beyond infinity ♾️'
     },
 
     'gift-14': {
@@ -551,12 +579,20 @@ function submitQuiz3() {
             const quizContainer = document.getElementById('quiz-3');
             const rewardSection = document.getElementById('reward-section-3');
             const rewardReveal = document.getElementById('reward-reveal-3');
+            const giftsSection = document.getElementById('our-gifts-section');
 
             if (quizContainer) quizContainer.classList.add('completed');
             if (rewardSection) {
                 rewardSection.classList.remove('hidden');
                 rewardSection.classList.add('reveal');
             }
+
+            setTimeout(() => {
+                if (giftsSection) {
+                    giftsSection.classList.remove('hidden');
+                    giftsSection.classList.add('reveal');
+                }
+            }, 500);
 
             setTimeout(() => {
                 if (rewardReveal) {
@@ -685,6 +721,7 @@ function customizeSiteForOliverAndXin() {
             flex-wrap: wrap;
             justify-content: center;
             gap: 14px;
+            margin-bottom: 18px;
         }
         #quiz-1 .quiz-option {
             flex-direction: column;
@@ -695,6 +732,16 @@ function customizeSiteForOliverAndXin() {
             min-width: 90px;
             width: auto;
             height: auto;
+            background: rgba(255, 255, 255, 0.12);
+            border: 1.5px solid rgba(212, 175, 55, 0.6);
+            border-radius: 14px;
+            color: #fff;
+            cursor: pointer;
+        }
+        #quiz-1 .quiz-option.selected {
+            background: rgba(212, 175, 55, 0.35);
+            border-color: #ffd700;
+            box-shadow: 0 0 15px rgba(255, 215, 0, 0.5);
         }
         #quiz-1 .quiz-option .option-icon {
             font-size: 1.8rem;
@@ -720,6 +767,18 @@ function customizeSiteForOliverAndXin() {
             background: #2a1218;
             color: #fff;
         }
+        .quiz-section {
+            margin: 28px auto;
+            max-width: 600px;
+        }
+        .reward-section {
+            margin: 22px auto;
+            max-width: 600px;
+            text-align: center;
+        }
+        .hidden {
+            display: none !important;
+        }
     `;
     document.head.appendChild(customStyle);
 
@@ -738,7 +797,7 @@ function customizeSiteForOliverAndXin() {
         node.nodeValue = text;
     }
 
-    // 2. SECTION 1 (#preparation) — How we met on MMV & the confession
+    // 2. SECTION 1 (#preparation)
     const prep = document.getElementById('preparation');
     if (prep) {
         prep.innerHTML = `
@@ -765,7 +824,7 @@ function customizeSiteForOliverAndXin() {
         `;
     }
 
-    // 3. SECTION 2 (#thedate) — 8 hours of MMV, flirting, cute names, sleeping on call
+    // 3. SECTION 2 (#thedate)
     const thedate = document.getElementById('thedate');
     if (thedate) {
         thedate.innerHTML = `
@@ -792,7 +851,7 @@ function customizeSiteForOliverAndXin() {
         `;
     }
 
-    // 4. SECTION 3 (#after) — 24h calls, always saying I love you, soulmate
+    // 4. SECTION 3 (#after) — Story + Photos + ALL 3 QUIZZES + Gifts
     const after = document.getElementById('after');
     if (after) {
         after.innerHTML = `
@@ -810,6 +869,116 @@ function customizeSiteForOliverAndXin() {
                     ${photoFrameHTML('after-photo-1', '📞', 'Tap to reveal', 'Staying on call for 24h and more 📞♾️')}
                     ${photoFrameHTML('after-photo-2', '❤️', 'Tap to reveal', 'Always telling each other "I love you" ❤️')}
                     ${photoFrameHTML('after-photo-3', '♾️', 'Tap to reveal', 'My soulmate — beyond infinity ♾️')}
+                </div>
+
+                <!-- QUIZ 1 -->
+                <div class="quiz-section" id="quiz-1">
+                    <div class="quiz-card">
+                        <div class="quiz-header">
+                            <span class="quiz-icon">🤭</span>
+                            <h3>Quiz #1</h3>
+                        </div>
+                        <p class="quiz-intro">Let's test how well you remember our beginning, gorgeous ✨</p>
+                        <div class="quiz-question">
+                            <p>Where did we meet?</p>
+                            <p class="quiz-subtext"><small>(Select ONE correct answer)</small></p>
+                        </div>
+                        <div class="quiz-options" id="quiz-1-options"></div>
+                        <button class="submit-quiz-btn" onclick="submitQuiz1()">Submit Answer</button>
+                        <div class="quiz-feedback" id="quiz-1-feedback"></div>
+                    </div>
+                </div>
+
+                <!-- REWARD 1 -->
+                <div class="reward-section hidden" id="reward-section-1">
+                    <div class="reward-reveal" id="reward-reveal-1">
+                        <h4>Correct! Good job gorgeous 🤭✨</h4>
+                        <p>MMV was where our forever started 💫</p>
+                    </div>
+                </div>
+
+                <!-- QUIZ 2 -->
+                <div class="quiz-section hidden" id="quiz-2">
+                    <div class="quiz-card">
+                        <div class="quiz-header">
+                            <span class="quiz-icon">🎂</span>
+                            <h3>Quiz #2</h3>
+                        </div>
+                        <p class="quiz-intro">Want to know how Oliver feels about his angel? 😉❤️</p>
+                        <div class="quiz-question">
+                            <p>When is Xin the angel's birthday?</p>
+                        </div>
+                        <div class="date-picker-container">
+                            <select id="date-picker-1" class="date-picker">
+                                <option value="">Choose the special day...</option>
+                                <option value="May 22nd">May 22nd</option>
+                                <option value="December 5th">December 5th</option>
+                                <option value="May 23rd">May 23rd</option>
+                            </select>
+                        </div>
+                        <button class="submit-quiz-btn" onclick="submitQuiz2()">Submit Answer</button>
+                        <div class="quiz-feedback" id="quiz-2-feedback"></div>
+                    </div>
+                </div>
+
+                <!-- REWARD 2 -->
+                <div class="reward-section hidden" id="reward-section-2">
+                    <div class="reward-reveal" id="reward-reveal-2">
+                        <h4>Correct! Good job clever 😉🎂</h4>
+                        <p>May 22nd — the day my angel Xin was born ✨</p>
+                    </div>
+                </div>
+
+                <!-- QUIZ 3 -->
+                <div class="quiz-section hidden" id="quiz-3">
+                    <div class="quiz-card">
+                        <div class="quiz-header">
+                            <span class="quiz-icon">♾️</span>
+                            <h3>Quiz #3</h3>
+                        </div>
+                        <p class="quiz-intro">One last question before our Christmas surprise... 🎄♾️</p>
+                        <div class="quiz-question">
+                            <p>How much do we love each other?</p>
+                        </div>
+                        <div class="date-picker-container">
+                            <select id="date-picker-2" class="date-picker">
+                                <option value="">Choose your answer...</option>
+                                <option value="10%">10%</option>
+                                <option value="100%">100%</option>
+                                <option value="♾️%">♾️%</option>
+                            </select>
+                        </div>
+                        <button class="submit-quiz-btn" onclick="submitQuiz3()">Submit Answer</button>
+                        <div class="quiz-feedback" id="quiz-3-feedback"></div>
+                    </div>
+                </div>
+
+                <!-- REWARD 3 -->
+                <div class="reward-section hidden" id="reward-section-3">
+                    <div class="reward-reveal" id="reward-reveal-3">
+                        <h4>Correct! Good job gorgeous ♾️❤️</h4>
+                        <p>Infinite love is the only answer for us.</p>
+                    </div>
+                </div>
+
+                <!-- OUR GIFTS SECTION (Unlocked after Quiz 3) -->
+                <div class="photo-gallery hidden" id="our-gifts-section">
+                    <div class="photo-frame gift-card" id="gift-14">
+                        <div class="photo-placeholder">
+                            <span class="placeholder-icon">❤️</span>
+                            <span class="placeholder-text">Tap to reveal</span>
+                        </div>
+                        <img class="hidden" alt="With all my heart, Oliver">
+                        <div class="photo-caption">With all my heart, Oliver ❤️</div>
+                    </div>
+                    <div class="photo-frame gift-card" id="gift-15">
+                        <div class="photo-placeholder">
+                            <span class="placeholder-icon">🎄</span>
+                            <span class="placeholder-text">Tap to reveal</span>
+                        </div>
+                        <img class="hidden" alt="Merry Christmas 2026, Xin">
+                        <div class="photo-caption">Merry Christmas 2026, Xin 🎄</div>
+                    </div>
                 </div>
 
                 <div class="center-button">
@@ -846,76 +1015,7 @@ function customizeSiteForOliverAndXin() {
         `;
     }
 
-    // 7. Quiz 1 card
-    const quiz1Card = document.querySelector('#quiz-1 .quiz-card');
-    if (quiz1Card) {
-        quiz1Card.innerHTML = `
-            <div class="quiz-header">
-                <span class="quiz-icon">🤭</span>
-                <h3>Quiz #1</h3>
-            </div>
-            <p class="quiz-intro">Let's test how well you remember our beginning, gorgeous ✨</p>
-            <div class="quiz-question">
-                <p>Where did we meet?</p>
-                <p class="quiz-subtext"><small>(Select ONE correct answer)</small></p>
-            </div>
-            <div class="quiz-options" id="quiz-1-options"></div>
-            <button class="submit-quiz-btn" onclick="submitQuiz1()">Submit Answer</button>
-            <div class="quiz-feedback" id="quiz-1-feedback"></div>
-        `;
-    }
-
-    // 8. Quiz 2 card
-    const quiz2Card = document.querySelector('#quiz-2 .quiz-card');
-    if (quiz2Card) {
-        quiz2Card.innerHTML = `
-            <div class="quiz-header">
-                <span class="quiz-icon">🎂</span>
-                <h3>Quiz #2</h3>
-            </div>
-            <p class="quiz-intro">Want to know how Oliver feels about his angel? 😉❤️</p>
-            <div class="quiz-question">
-                <p>When is Xin the angel's birthday?</p>
-            </div>
-            <div class="date-picker-container">
-                <select id="date-picker-1" class="date-picker">
-                    <option value="">Choose the special day...</option>
-                    <option value="May 22nd">May 22nd</option>
-                    <option value="December 5th">December 5th</option>
-                    <option value="May 23rd">May 23rd</option>
-                </select>
-            </div>
-            <button class="submit-quiz-btn" onclick="submitQuiz2()">Submit Answer</button>
-            <div class="quiz-feedback" id="quiz-2-feedback"></div>
-        `;
-    }
-
-    // 9. Quiz 3 card
-    const quiz3Card = document.querySelector('#quiz-3 .quiz-card');
-    if (quiz3Card) {
-        quiz3Card.innerHTML = `
-            <div class="quiz-header">
-                <span class="quiz-icon">♾️</span>
-                <h3>Quiz #3</h3>
-            </div>
-            <p class="quiz-intro">One last question before our Christmas surprise... 🎄♾️</p>
-            <div class="quiz-question">
-                <p>How much do we love each other?</p>
-            </div>
-            <div class="date-picker-container">
-                <select id="date-picker-2" class="date-picker">
-                    <option value="">Choose your answer...</option>
-                    <option value="10%">10%</option>
-                    <option value="100%">100%</option>
-                    <option value="♾️%">♾️%</option>
-                </select>
-            </div>
-            <button class="submit-quiz-btn" onclick="submitQuiz3()">Submit Answer</button>
-            <div class="quiz-feedback" id="quiz-3-feedback"></div>
-        `;
-    }
-
-    // 10. Secret Birthday Quiz
+    // 7. Secret Birthday Quiz
     const secretQuiz = document.getElementById('secret-quiz');
     if (secretQuiz) {
         secretQuiz.innerHTML = `
@@ -939,7 +1039,7 @@ function customizeSiteForOliverAndXin() {
         `;
     }
 
-    // 11. Replace missing reaction video with Oliver's secret note
+    // 8. Replace missing reaction video with Oliver's secret note
     const reactionVideo = document.getElementById('reaction-video');
     if (reactionVideo && reactionVideo.parentElement) {
         reactionVideo.parentElement.innerHTML = `
@@ -1117,7 +1217,7 @@ function resetAndRestart() {
     if (q1) q1.classList.remove('completed');
     if (q1f) q1f.textContent = '';
 
-    ['reward-section-1', 'reward-section-2', 'reward-section-3'].forEach(id => {
+    ['reward-section-1', 'reward-section-2', 'reward-section-3', 'our-gifts-section'].forEach(id => {
         const el = document.getElementById(id);
         if (el) {
             el.classList.add('hidden');
