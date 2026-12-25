@@ -203,29 +203,29 @@ document.head.appendChild(style);
 const mockPhotos = {
     // Preparation photos - Your handmade gift card journey
     'prep-photo-1': {
-        src: 'image_asset/1.jpg',
+        src: 'image_asset/1 jpg.jpg',
         caption: 'Starting my first handmade card...'
     },
     'prep-photo-2': {
-        src: 'image_asset/2.jpg',
+        src: 'image_asset/2 jpg.jpg',
         caption: 'Putting in the details'
     },
     'prep-photo-3': {
-        src: 'image_asset/3.jpg',
+        src: 'image_asset/3 jpg.jpg',
         caption: 'The finished gift card!'
     },
     
     // Workshop photos - Tô Dĩa
     'workshop-photo-1': {
-        src: 'image_asset/4.jpg',
+        src: 'image_asset/4 jpg.jpg',
         caption: 'The cute workshop atmosphere'
     },
     'workshop-photo-2': {
-        src: 'image_asset/5.jpg',
+        src: 'image_asset/5 jpg.jpg',
         caption: 'Getting creative together'
     },
     'workshop-photo-3': {
-        src: 'image_asset/6.jpg',
+        src: 'image_asset/6 jpg.jpg',
         caption: 'Our creative space'
     },
     
